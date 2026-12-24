@@ -25,7 +25,8 @@ Singleton {
         "virtual machine manager": "desktop", "mpv media player": "film-strip", "mpv": "film-strip", "discord": "chat-circle",
         "steam": "game-controller", "obsidian": "notebook", "gimp": "image", "obs studio": "video-camera", "calculator": "calculator",
         "qalculate!": "calculator", "system settings": "gear-six", "settings": "gear-six", "ตั้งค่า": "gear-six", "hyprmod": "gear-six",
-        "github": "git-branch", "pacman": "download-simple", "screenshot": "image", "grim": "image", "battery": "battery-low"
+        "github": "git-branch", "pacman": "download-simple", "screenshot": "image", "grim": "image", "battery": "battery-low",
+        "calendar": "calendar-blank", "ปฏิทิน": "calendar-blank"
     })
 
     function glyph(name) {

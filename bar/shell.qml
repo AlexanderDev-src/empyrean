@@ -61,4 +61,5 @@ ShellRoot {
     }
 
     Idle {}
+    Reminders {}
 }

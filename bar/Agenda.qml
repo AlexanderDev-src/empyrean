@@ -26,8 +26,10 @@ Singleton {
     readonly property int failed: sources.filter(s => s.error !== "").length
 
     // Six weeks from the Monday on or before the 1st.
-    readonly property var cells: {
-        const first = monthDate(month);
+    readonly property var cells: grid(month)
+
+    function grid(index) {
+        const first = monthDate(index);
         const start = 1 - (first.getDay() + 6) % 7;
         const out = [];
         for (let i = 0; i < 42; i++)
@@ -48,7 +50,7 @@ Singleton {
         return map;
     }
 
-    onMonthChanged: load()
+    onMonthChanged: follow()
 
     function on(d) { return byDay[d] ?? []; }
     function monthDate(index) { return new Date(Math.floor(index / 12), index % 12, 1); }
@@ -88,13 +90,25 @@ Singleton {
         return ({ brown: "#FFB6BD", orange: "#F8E2A6", yellow: "#F2CF73", green: "#7FD8C4", blue: "#7AAEF0", purple: "#E3A3C7", pink: "#F1C4DC", red: "#FF949E" })[name] ?? "#B3C3CC";
     }
 
-    // Uses what it has for 10 minutes. Nothing is fetched while no calendar is on screen.
-    function load(force) {
-        const age = Date.now() - (months[month]?.at ?? 0);
+    // Names a deadline without keeping its title. A deadline that moves gets a new name.
+    function key(event) { return Qt.md5(event.title + "|" + event.end); }
+
+    // Deadlines to announce now: from 8:00, that many days before, until they pass.
+    // The six weeks of a month always reach at least 5 days into the next one.
+    function dueSoon(list, days, now, told) {
+        return list.filter(e => e.due && now < e.end && now >= addDays(dayStart(e.start), -days) + 28800000 && !(key(e) in told));
+    }
+
+    // The month also changes when the shell starts, with no calendar on screen.
+    function follow() { if (alive || Control.alive) load(); }
+
+    // Uses what it has for 10 minutes. Without a calendar on screen only Reminders.qml calls this.
+    function load(force, which = month) {
+        const age = Date.now() - (months[which]?.at ?? 0);
         if (loading >= 0 || (!force && age < 600000))
             return;
-        loading = month;
-        const from = new Date(cells[0]);
+        loading = which;
+        const from = new Date(grid(which)[0]);
         fetch.command = ["sh", "-c", 'exec bun "$@"', "--", Quickshell.shellPath("../calendar/calendar.ts"), "--from", Qt.formatDate(from, "yyyy-MM-dd"), "--days", "42"];
         fetch.running = true;
     }
@@ -117,7 +131,8 @@ Singleton {
                 try {
                     const got = JSON.parse(text);
                     const next = Object.assign({}, root.months);
-                    next[root.loading] = { at: Date.now(), events: got.events, sources: got.sources };
+                    // After a failure, such as no network yet, the next look tries again.
+                    next[root.loading] = { at: got.sources.some(s => s.error) ? 0 : Date.now(), events: got.events, sources: got.sources };
                     root.months = next;
                     root.error = "";
                 } catch (problem) {
@@ -129,7 +144,7 @@ Singleton {
             const was = root.loading;
             root.loading = -1;
             if (was !== root.month)
-                root.load(); // the month moved on while this one loaded
+                root.follow(); // the month moved on while this one loaded
         }
     }
 

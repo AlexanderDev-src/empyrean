@@ -28,6 +28,17 @@ Item {
             is("every key is used once", new Set(Prefs.items.map(i => i.key)).size, Prefs.items.length);
             is("settings search in both languages and on the wrong layout", ["ความสูง", "height", Apps.swap("ความสูง", Apps.kedmanee, Apps.qwerty)].map(q => Prefs.search(q)[0]?.key), ["bar.height", "bar.height", "bar.height"]);
         },
+        () => {
+            const at = (d, h) => new Date(2026, 11, d, h).getTime();
+            const task = (title, d, h) => ({ title, due: true, start: at(d, h ?? 0), end: h === undefined ? at(d + 1, 0) : at(d, h) });
+            const list = [task("late", 24, 9), task("today", 24), task("tomorrow", 25, 13), task("in 3 days", 27), { title: "meeting", due: false, start: at(25, 9), end: at(25, 10) }];
+            const names = (days, now, told) => Agenda.dueSoon(list, days, now, told ?? {}).map(e => e.title);
+            is("reminders: a day before, not meetings or past deadlines", names(1, at(24, 10)), ["today", "tomorrow"]);
+            is("reminders: 3 days before", names(3, at(24, 10)), ["today", "tomorrow", "in 3 days"]);
+            is("reminders: quiet before 8:00", [names(1, at(24, 7)), names(1, at(24, 8))], [["late", "today"], ["late", "today", "tomorrow"]]);
+            is("reminders: once, and again when the deadline moves", [names(1, at(24, 10), { [Agenda.key(list[2])]: 1 }), Agenda.key(list[2]) === Agenda.key(task("tomorrow", 25, 14))], [["today"], false]);
+            is("reminders: every month's grid reaches 5 days past its end", [...Array(48).keys()].every(m => Agenda.grid(2026 * 12 + m)[41] >= Agenda.addDays(Agenda.monthDate(2026 * 12 + m + 1).getTime(), 4)), true);
+        },
         () => { Net.join(n[2], "wrongpass") },
         () => { is("wrong password on new network: forgotten, old one back", [calls(), Net.failed === n[2], Net.wrongPassword, Net.active?.name, n[2].known], [["Room 304.psk", "Room 304.forget", "Home.connect"], true, true, "Home", false]); Net.join(n[2], "12345678") },
         () => { is("right password: joined, nothing undone", [calls(), Net.failed, Net.joining, Net.active?.name], [["Room 304.psk"], null, null, "Room 304"]); n[1].mode = "badsaved"; Net.join(n[1], "") },

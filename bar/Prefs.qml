@@ -90,6 +90,8 @@ Singleton {
                     slider("notify.max", ["ซ้อนได้สูงสุด", "Most at once"], 3, 1, 5, v => Lang.t(v + " ใบ", "" + v)),
                     slider("notify.timeout", ["หายเองใน", "Disappear after"], 6, 3, 15, v => Lang.t(v + " วิ", v + " s")),
                     button("notify.test", ["ดูตัวอย่าง", "Preview"], ["ส่งหนึ่งใบ", "Send one"], () => Quickshell.execDetached(["notify-send", "-a", "Empyrean", Lang.t("ตัวอย่าง", "Preview"), Lang.t("หน้าตาจะเป็นแบบนี้", "This is how it looks")])) ] },
+                { title: ["ปฏิทิน", "Calendar"], items: [
+                    choice("calendar.remind", ["เตือนก่อนกำหนดส่ง", "Remind before a deadline"], "1", [["0", ["ปิด", "Off"]], ["1", ["1 วัน", "1 day"]], ["3", ["3 วัน", "3 days"]]], { hint: ["เริ่ม 8:00 โหลดปฏิทินทุก 30 นาที", "From 8:00. Loads the calendars every 30 minutes"] }) ] },
                 { title: ["ความเงียบ", "Quiet"], items: [
                     toggle("notify.dnd", ["ห้ามรบกวน", "Do not disturb"], false, { hint: ["ใบด่วนยังเด้ง", "Urgent ones still appear"] }) ] } ] },
 
