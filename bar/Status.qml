@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import Quickshell.Services.Pipewire
 import Quickshell.Services.UPower
 
@@ -12,8 +13,8 @@ Press {
     implicitWidth: row.implicitWidth + 24
     implicitHeight: 30
     radius: Theme.round(15)
-    rest: Control.open && Control.page !== "notifications" ? Theme.fill3 : "transparent"
-    onClicked: Control.toggle("home")
+    rest: Control.open && Control.page !== "notifications" && Control.bar === QsWindow.window ? Theme.fill3 : "transparent"
+    onClicked: Control.toggle("home", QsWindow.window)
 
     // shortcut: only Bluetooth headphones are known, read the ALSA port when wired ones matter
     readonly property bool headphones: Bt.connected.some(d => Bt.icon(d) === "headphones" && (sink?.name ?? "").replace(/_/g, ":").includes(d.address))

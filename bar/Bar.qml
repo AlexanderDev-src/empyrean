@@ -14,7 +14,8 @@ PanelWindow {
     anchors { top: true; left: true; right: true }
     implicitHeight: Config.get("bar.height")
     exclusiveZone: implicitHeight
-    Component.onCompleted: if (main) Control.mainBar = bar
+    Component.onCompleted: Control.bars = [...Control.bars, bar]
+    Component.onDestruction: Control.bars = Control.bars.filter(b => b !== bar)
     color: Theme.glassBar
 
     Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Theme.line }

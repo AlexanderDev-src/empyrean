@@ -7,6 +7,7 @@ Singleton {
     id: root
     property var times: ({}) // id -> arrival, in ms
     property var popups: []  // newest first
+    property var held: null  // the one under the pointer: it stays, on every screen
     property double seenAt: 0
     readonly property bool dnd: Config.get("notify.dnd")
     readonly property int most: Config.get("notify.max")

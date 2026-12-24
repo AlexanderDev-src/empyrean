@@ -38,9 +38,13 @@ ShellRoot {
         ControlCenter {}
     }
 
-    LazyLoader {
-        active: Notes.popups.length > 0
-        NotePopups {}
+    Variants {
+        model: Notes.popups.length > 0 ? Quickshell.screens : []
+
+        NotePopups {
+            required property ShellScreen modelData
+            screen: modelData
+        }
     }
 
     LazyLoader {
@@ -53,9 +57,13 @@ ShellRoot {
         CalendarWindow {}
     }
 
-    LazyLoader {
-        active: Osd.alive
-        OsdWindow {}
+    Variants {
+        model: Osd.alive ? Quickshell.screens : []
+
+        OsdWindow {
+            required property ShellScreen modelData
+            screen: modelData
+        }
     }
 
     LazyLoader {
@@ -63,9 +71,8 @@ ShellRoot {
         SettingsWindow {}
     }
 
-    // On the first screen. A new one is made when that screen goes away.
     Variants {
-        model: Config.get("dock.enabled") && Docked.cells.length > 0 ? Quickshell.screens.slice(0, 1) : []
+        model: Config.get("dock.enabled") && Docked.cells.length > 0 ? Quickshell.screens : []
 
         Dock {
             required property ShellScreen modelData

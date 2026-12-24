@@ -6,12 +6,11 @@ import Quickshell.Wayland
 
 PanelWindow {
     id: window
-    screen: Quickshell.screens[0]
     WlrLayershell.namespace: "empyrean-panel"
     WlrLayershell.layer: WlrLayer.Overlay
     // Steps aside when the control center is open on the same corner.
     readonly property string corner: Config.get("notify.corner")
-    readonly property bool aside: corner === "right" && Control.open && Control.page !== "notifications"
+    readonly property bool aside: corner === "right" && Control.open && Control.page !== "notifications" && Control.bar?.screen === screen
     anchors { top: true; right: corner === "right"; left: corner === "left"; bottom: true }
     margins.right: aside ? 386 : 0
     exclusiveZone: 0
@@ -53,9 +52,9 @@ PanelWindow {
                     easing.bezierCurve: Theme.easeClose
                     onFinished: Notes.hidePopup(popup.modelData)
                 }
-                HoverHandler { id: hover }
+                HoverHandler { onHoveredChanged: if (hovered) Notes.held = popup.modelData; else if (Notes.held === popup.modelData) Notes.held = null }
                 Timer {
-                    running: !hover.hovered && popup.modelData?.urgency !== NotificationUrgency.Critical
+                    running: Notes.held !== popup.modelData && popup.modelData?.urgency !== NotificationUrgency.Critical
                     interval: Config.get("notify.timeout") * 1000
                     onTriggered: leave.start()
                 }

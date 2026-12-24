@@ -11,7 +11,6 @@ PanelWindow {
     readonly property bool boosted: percent > 100
     readonly property real scale: boosted ? 150 : 100
 
-    screen: Osd.screen
     WlrLayershell.namespace: "empyrean-panel"
     WlrLayershell.layer: WlrLayer.Overlay
     exclusionMode: ExclusionMode.Ignore

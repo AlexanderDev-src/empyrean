@@ -102,7 +102,7 @@ Singleton {
                     slider("bar.tray", ["ไอคอนแอปเบื้องหลัง", "Background app icons"], 3, 0, 10, v => "" + v, { hint: ["ที่เกินจะอยู่หลังลูกศร", "The rest are behind the arrow"] }),
                     toggle("bar.title", ["ชื่อหน้าต่างที่ใช้อยู่", "Title of the current window"], true),
                     toggle("bar.percent", ["ตัวเลขแบต", "Battery number"], true),
-                    toggle("bar.secondFull", ["แสดงครบบนจอที่สอง", "Show everything on the second screen"], false, { hint: ["ปกติจอที่สองมีแค่ workspace กับเวลา", "Normally it has only workspaces and the time"] }) ] } ] },
+                    toggle("bar.secondFull", ["แสดงครบบนจอที่สอง", "Show everything on the second screen"], true, { hint: ["ถ้าปิด จอที่สองจะมีแค่ workspace กับเวลา", "Without it, that screen has only workspaces and the time"] }) ] } ] },
 
             { id: "launcher", icon: "squares-four", label: ["Launcher", "Launcher"], groups: [
                 { title: ["การค้นหา", "Search"], items: [

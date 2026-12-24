@@ -7,7 +7,6 @@ import Quickshell.Widgets
 Item {
     id: root
     required property var lock
-    property bool main: true
     property string desktop // a picture of this screen from before it was locked
     // Drawn for 1080 lines; smaller screens get a smaller clock.
     readonly property real unit: Math.min(1, height / 1080)
@@ -114,7 +113,6 @@ Item {
         // White with some of the wallpaper's color in it, and a little see-through.
         Column {
             id: time
-            visible: root.main
             anchors.horizontalCenter: parent.horizontalCenter
             y: 108 * root.unit
             spacing: -20 * root.unit
@@ -152,7 +150,6 @@ Item {
         // Top right, as on the bar: keyboard, battery, Wi-Fi.
         Row {
             id: status
-            visible: root.main
             anchors { right: parent.right; rightMargin: 20; top: parent.top; topMargin: 12 }
             spacing: 6
             layer.enabled: true
@@ -192,7 +189,6 @@ Item {
             id: person
             readonly property string user: Quickshell.env("USER") ?? ""
             readonly property string picture: "file://" + Quickshell.env("HOME") + "/.face"
-            visible: root.main
             anchors.horizontalCenter: parent.horizontalCenter
             y: parent.height - 262 * root.unit
             spacing: 10

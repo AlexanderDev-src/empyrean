@@ -45,9 +45,10 @@ PanelWindow {
 
     // Hyprland tells where windows are only when asked.
     // shortcut: it says nothing when a floating window is dragged, so the Dock notices at the next event.
+    readonly property string special: monitor?.lastIpcObject.specialWorkspace?.name ?? "" // shown on top of the active one
     readonly property bool covered: Hyprland.toplevels.values.some(t => {
         const w = t.lastIpcObject;
-        if (!w?.at || w.hidden || w.workspace.id !== monitor?.activeWorkspace?.id)
+        if (!w?.at || w.hidden || (w.workspace.id !== monitor?.activeWorkspace?.id && w.workspace.name !== special))
             return false;
         const x = w.at[0] - monitor.x, y = w.at[1] - monitor.y;
         return y + w.size[1] > height - pill.height - edge && x < restX + restWidth + 10 && x + w.size[0] > restX - 10;
@@ -63,11 +64,11 @@ PanelWindow {
         }
     }
     Timer { id: leave; interval: 300; onTriggered: window.called = false }
-    Timer { id: look; interval: 60; running: true; onTriggered: Hyprland.refreshToplevels() }
+    Timer { id: look; interval: 60; running: true; onTriggered: { Hyprland.refreshMonitors(); Hyprland.refreshToplevels(); } }
     Connections {
         target: Hyprland
         function onRawEvent(event) {
-            if (["openwindow", "closewindow", "movewindowv2", "changefloatingmode", "fullscreen", "workspacev2", "activewindowv2", "configreloaded"].includes(event.name))
+            if (["openwindow", "closewindow", "movewindowv2", "changefloatingmode", "fullscreen", "workspacev2", "activespecial", "activewindowv2", "configreloaded"].includes(event.name))
                 look.restart();
         }
     }

@@ -141,7 +141,7 @@ ShellRoot {
         WlSessionLockSurface {
             id: surface
             color: "#050C13"
-            LockScreen { anchors.fill: parent; lock: root; desktop: root.shot(surface.screen); main: surface.screen === Quickshell.screens[0] }
+            LockScreen { anchors.fill: parent; lock: root; desktop: root.shot(surface.screen) }
         }
     }
 }

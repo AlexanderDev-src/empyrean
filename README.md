@@ -79,6 +79,7 @@ The weather comes from [Open-Meteo](https://open-meteo.com), once you choose a c
 
 ## If something goes wrong
 
+- **You chose Empyrean but your old desktop starts**: your `~/.zprofile` or `~/.bash_profile` probably starts Hyprland itself, before the login screen can. Let that line run only when `$DESKTOP_SESSION` is empty: `[ -z "$DESKTOP_SESSION" ] && ...`
 - **The bar is gone or stuck**: `Super+R`
 - **The lock screen does not let you in**: `Ctrl+Alt+F2`, log in there, and run `hyprctl --instance 0 dispatch 'hl.dsp.exec_cmd("hyprlock")'` if you have hyprlock; it takes over. If not, `pkill Hyprland` ends the session, and what was not saved is lost.
 - **Anything else**: log out and choose your old session

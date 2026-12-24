@@ -1,6 +1,7 @@
 pragma Singleton
 import QtQuick
 import Quickshell
+import Quickshell.Hyprland
 import Quickshell.Io
 
 // "open" is what the user asked for; "alive" stays true until the closing animation ends,
@@ -10,12 +11,13 @@ Singleton {
     property bool open: false
     property bool alive: false
     property string page: "home"
-    property var mainBar: null
-    property var bar: mainBar // the bar it was opened from
+    property var bars: []
+    property var bar: null // the bar it was opened from
+    function here() { return bars.find(b => b.monitor === Hyprland.focusedMonitor) ?? bars[0] ?? null; }
 
-    // "from" is that bar. Without one, such as from a command, the main bar is used.
+    // "from" is that bar. Without one, such as from a command, it is the one on the screen in use.
     function show(name, from) {
-        bar = from ?? mainBar;
+        bar = from ?? here();
         page = name;
         alive = true;
         open = true;
@@ -23,7 +25,7 @@ Singleton {
 
     function toggle(name, from) {
         const sameKind = (page === "notifications") === (name === "notifications");
-        if (open && sameKind && (from ?? mainBar) === bar)
+        if (open && sameKind && (from ?? here()) === bar)
             open = false;
         else
             show(name, from);
