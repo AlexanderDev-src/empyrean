@@ -35,9 +35,9 @@ PanelWindow {
         y: Config.get("bar.height") + 14 - (window.shown ? 0 : 8)
         width: parent.width - 32
         height: parent.height - Config.get("bar.height") - 30
-        radius: 22
+        radius: Theme.round(22)
         color: Theme.glassPanel
-        border { width: 1; color: Theme.rim }
+        border { width: 1; color: Theme.line }
         opacity: scrim.opacity
         focus: true
         Accessible.role: Accessible.Dialog
@@ -111,7 +111,7 @@ PanelWindow {
                             y: 4
                             width: 24
                             height: 24
-                            radius: 12
+                            radius: Theme.round(12)
                             color: cell.today ? Theme.dawn : "transparent"
                             Label { anchors.centerIn: parent; text: new Date(cell.modelData).getDate(); color: cell.today ? Theme.dawnText : Theme.light; font.weight: cell.today ? 600 : 500 }
                         }
@@ -127,7 +127,7 @@ PanelWindow {
                                     required property var modelData
                                     width: parent.width
                                     height: modelData.due ? cell.dueHeight : 20
-                                    radius: 6
+                                    radius: Theme.round(6)
                                     color: modelData.due ? "transparent" : Qt.alpha(Agenda.color(modelData), 0.3)
                                     border { width: modelData.due ? 1 : 0; color: Agenda.color(modelData) }
                                     Icon { id: flag; x: 5; y: 4; visible: chip.modelData.due; name: "flag"; fill: true; font.pixelSize: 12; color: Agenda.color(chip.modelData) }
@@ -176,7 +176,7 @@ PanelWindow {
                     required property var modelData
                     width: list.width
                     height: row.height + 24
-                    radius: 12
+                    radius: Theme.round(12)
                     color: Theme.fill1
                     EventRow { id: row; x: 12; y: 12; width: parent.width - 24; event: item.modelData; large: true }
                 }

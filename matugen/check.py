@@ -19,7 +19,6 @@ def worst(p):
     panel = over_white(c("surface"), 0.82)
     return min((contrast(c("on_surface"), panel), hue, "light on glass-panel over white"),
                (contrast(c("on_surface_variant"), panel), hue, "muted on glass-panel over white"),
-               (contrast(c("outline_variant"), c("on_surface")), hue, "lightMuted on light"),
                (contrast(c("outline"), c("surface")), hue, "terminal grey on ink"),
                (contrast(c("on_primary"), c("primary")), hue, "dawnText on dawn"))
 

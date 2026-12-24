@@ -11,7 +11,7 @@ Press {
     label: Lang.t("เปิดศูนย์ควบคุม", "Open control center")
     implicitWidth: row.implicitWidth + 24
     implicitHeight: 30
-    radius: 15
+    radius: Theme.round(15)
     rest: Control.open && Control.page !== "notifications" ? Theme.fill3 : "transparent"
     onClicked: Control.toggle("home")
 

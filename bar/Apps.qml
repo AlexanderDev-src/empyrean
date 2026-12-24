@@ -10,8 +10,10 @@ Singleton {
     property bool open: false
     property bool alive: false
     property var screen: null
-    readonly property var list: [settings, ...DesktopEntries.applications.values.filter(a => !a.noDisplay)]
+    readonly property var list: [settings, clipboard, ...DesktopEntries.applications.values.filter(a => !a.noDisplay)]
     readonly property var settings: ({ id: "empyrean-settings", name: Lang.t("ตั้งค่า", "Settings"), keywords: ["settings", "ตั้งค่า", "empyrean"], icon: "", open: () => Settings.show("home") })
+
+    readonly property var clipboard: ({ id: "empyrean-clipboard", name: Lang.t("ประวัติคลิปบอร์ด", "Clipboard history"), keywords: ["clipboard", "คลิปบอร์ด", "copy"], icon: "edit-paste", open: () => Quickshell.execDetached([Quickshell.shellPath("../menu.sh"), "clipboard"]) })
 
     // Both rows of 33 keys, in the same order: Kedmanee and QWERTY.
     readonly property string kedmanee: "ๆไำพะัีรนยบลฟหกดเ้่าสวงผปแอิืทมใฝ"

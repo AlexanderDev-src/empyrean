@@ -124,7 +124,7 @@ Column {
                                     required property var modelData
                                     width: parent.width
                                     height: card.implicitHeight + 24
-                                    radius: 12
+                                    radius: Theme.round(12)
                                     color: Theme.fill1
                                     MouseArea {
                                         anchors.fill: parent

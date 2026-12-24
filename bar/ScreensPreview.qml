@@ -11,7 +11,7 @@ Row {
             required property var modelData
             width: (root.width - 4) / 2
             height: width * 9 / 16
-            radius: 6
+            radius: Theme.round(6)
             color: Theme.ink
             clip: true
             Image {

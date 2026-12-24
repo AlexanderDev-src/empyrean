@@ -117,9 +117,9 @@ PanelWindow {
             y: parent.height - height - window.edge
             width: window.row.width + 12
             height: window.size + 22
-            radius: 22
+            radius: Theme.round(22)
             color: Theme.glassPanel
-            border { width: 1; color: Theme.rim }
+            border { width: 1; color: Theme.line }
             Accessible.role: Accessible.ToolBar
             Accessible.name: "Dock"
         }
@@ -163,21 +163,7 @@ PanelWindow {
                     scale: cell.place.scale
                     transformOrigin: Item.Bottom
 
-                    Image {
-                        id: picture
-                        anchors.fill: parent
-                        source: cell.line ? "" : Quickshell.iconPath(Docked.entry(cell.modelData)?.icon || cell.modelData, true)
-                        sourceSize: Qt.size(128, 128) // sharp at its biggest, and never loaded again
-                        mipmap: true
-                        asynchronous: false // the KDE icon loader crashes when a second thread uses it
-                    }
-                    Rectangle {
-                        anchors { fill: parent; margins: 3 }
-                        visible: picture.status !== Image.Ready
-                        radius: 12
-                        color: Theme.fill2
-                        Icon { anchors.centerIn: parent; name: Apps.glyph(Docked.name(cell.modelData)) || "app-window"; font.pixelSize: parent.width * 0.55 }
-                    }
+                    AppIcon { anchors.fill: parent; app: cell.line ? "" : cell.modelData }
                 }
                 // Open apps have a dot. Only the current one is "dawn".
                 Rectangle {
@@ -185,7 +171,7 @@ PanelWindow {
                     anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 5 }
                     width: 4
                     height: 4
-                    radius: 2
+                    radius: Theme.round(2)
                     color: cell.current ? Theme.dawn : Theme.muted
                 }
             }
@@ -200,9 +186,9 @@ PanelWindow {
             y: hot.y - height - 8
             width: tipText.implicitWidth + 24
             height: 30
-            radius: 15
+            radius: Theme.round(15)
             color: Theme.glassPanel
-            border { width: 1; color: Theme.rim }
+            border { width: 1; color: Theme.line }
             Label { id: tipText; anchors.centerIn: parent; text: window.hovered ? Docked.name(window.hovered) : "" }
         }
     }
@@ -232,9 +218,9 @@ PanelWindow {
 
         Rectangle {
             anchors.fill: parent
-            radius: 14
+            radius: Theme.round(14)
             color: Qt.alpha(Theme.ink, 0.96) // popups get no blur
-            border { width: 1; color: Theme.rim }
+            border { width: 1; color: Theme.line }
             Accessible.role: Accessible.PopupMenu
             Accessible.name: menu.app ? Docked.name(menu.app) : ""
             Column {
@@ -253,7 +239,7 @@ PanelWindow {
                         required property var modelData
                         width: rows.width
                         height: 36
-                        radius: 8
+                        radius: Theme.round(8)
                         rest: "transparent"
                         label: modelData.text
                         onClicked: menu.run(modelData.run)

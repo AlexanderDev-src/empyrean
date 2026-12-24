@@ -2,6 +2,7 @@ import QtQuick
 
 Press {
     id: root
+    main: lit
     implicitWidth: text.implicitWidth + 36
 
     Strong {

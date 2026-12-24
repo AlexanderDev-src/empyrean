@@ -21,8 +21,8 @@ Item {
         anchors { right: parent.right; verticalCenter: parent.verticalCenter }
         spacing: 2
         Loader { anchors.verticalCenter: parent.verticalCenter; active: Agenda.loading >= 0; sourceComponent: Spinner { font.pixelSize: 16; color: Theme.muted } }
-        IconButton { visible: Agenda.month !== Agenda.thisMonth; width: 32; height: 32; radius: 6; rest: "transparent"; icon: "calendar-blank"; label: Lang.t("กลับมาวันนี้", "Back to today"); onClicked: Agenda.pick(Agenda.today) }
-        IconButton { width: 32; height: 32; radius: 6; rest: "transparent"; icon: "caret-left"; label: Lang.t("เดือนก่อน", "Previous month"); onClicked: Agenda.month-- }
-        IconButton { width: 32; height: 32; radius: 6; rest: "transparent"; icon: "caret-right"; label: Lang.t("เดือนถัดไป", "Next month"); onClicked: Agenda.month++ }
+        IconButton { visible: Agenda.month !== Agenda.thisMonth; width: 32; height: 32; radius: Theme.round(6); rest: "transparent"; icon: "calendar-blank"; label: Lang.t("กลับมาวันนี้", "Back to today"); onClicked: Agenda.pick(Agenda.today) }
+        IconButton { width: 32; height: 32; radius: Theme.round(6); rest: "transparent"; icon: "caret-left"; label: Lang.t("เดือนก่อน", "Previous month"); onClicked: Agenda.month-- }
+        IconButton { width: 32; height: 32; radius: Theme.round(6); rest: "transparent"; icon: "caret-right"; label: Lang.t("เดือนถัดไป", "Next month"); onClicked: Agenda.month++ }
     }
 }

@@ -73,14 +73,14 @@ Singleton {
 
             { id: "wallpaper", icon: "image", label: ["วอลเปเปอร์และสี", "Wallpaper and colors"], groups: [
                 { title: null, items: [
-                    button("theme.image", ["ภาพ", "Picture"], ["เลือกภาพ", "Choose"], () => Theme.pickImage()),
+                    button("theme.image", ["ภาพหรือวิดีโอ", "Picture or video"], ["เลือก", "Choose"], () => Quickshell.execDetached([Quickshell.shellPath("../menu.sh"), "wallpaper"])),
                     choice("theme.colors", ["สี", "Colors"], "", [["design", ["ของธีม", "Empyrean"]], ["image", ["ตามภาพ", "From picture"]]], { get: () => Theme.fromImage ? "image" : "design", set: v => v === "image" ? Theme.useImage(Theme.wallpaper) : Theme.useDesignColors(), hint: ["สีเตือนไม่เปลี่ยนตามภาพ", "Warning colors never follow the picture"] }) ] } ] },
 
             { id: "windows", icon: "app-window", label: ["หน้าต่าง", "Windows"], line: true, hypr: true, groups: [
                 { title: ["กรอบ", "Frame"], items: [
                     slider("frame.gapsIn", ["ช่องว่างระหว่างหน้าต่าง", "Gap between windows"], 4, 0, 16, pixels),
                     slider("frame.gapsOut", ["ช่องว่างขอบจอ", "Gap at the screen edge"], 6, 0, 24, pixels),
-                    slider("frame.rounding", ["ความโค้งมุม", "Corner rounding"], 14, 0, 28, pixels) ] },
+                    slider("frame.rounding", ["ความโค้งมุม", "Corner rounding"], 0, 0, 28, pixels, { hint: ["ทั้งหน้าต่าง Bar, Dock และเมนู", "Windows, bar, Dock and menus alike"] }) ] },
                 { title: ["ความลึก", "Depth"], items: [
                     slider("frame.blur", ["Blur", "Blur"], 8, 0, 16, v => v || Lang.t("ปิด", "Off")),
                     toggle("frame.shadow", ["เงา", "Shadow"], true),
@@ -94,6 +94,7 @@ Singleton {
                     slider("bar.opacity", ["ความทึบ Bar", "Bar opacity"], 58, 52, 100, percent), // at 50 and under the blur stops
                     choice("bar.clock", ["รูปแบบเวลา", "Clock"], "24", [["24", ["24 ชม.", "24 h"]], ["12", ["12 ชม.", "12 h"]]]) ] },
                 { title: ["สิ่งที่แสดง", "What it shows"], items: [
+                    slider("bar.workspaces", ["จำนวนเวิร์กสเปซ", "Workspaces"], 6, 1, 10, v => "" + v),
                     toggle("bar.title", ["ชื่อหน้าต่างที่ใช้อยู่", "Title of the current window"], true),
                     toggle("bar.percent", ["ตัวเลขแบต", "Battery number"], true),
                     toggle("bar.secondFull", ["แสดงครบบนจอที่สอง", "Show everything on the second screen"], false, { hint: ["ปกติจอที่สองมีแค่ workspace กับเวลา", "Normally it has only workspaces and the time"] }) ] } ] },

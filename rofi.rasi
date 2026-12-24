@@ -1,0 +1,21 @@
+/* Empyrean for rofi. menu.sh replaces the four colors when they come from a picture. */
+* {
+  ink: #0B1823; light: #EEF4F5; muted: #B3C3CC; dawn: #FFB59A;
+  font: "Bai Jamjuree Medium 11";
+  background-color: transparent;
+  text-color: @light;
+}
+window { background-color: @ink; border: 1px; border-color: #EEF4F547; padding: 10px; location: center; }
+mainbox { spacing: 10px; children: [ inputbar, listview ]; }
+inputbar { background-color: #EEF4F514; padding: 16px; children: [ entry ]; }
+entry { placeholder-color: @muted; cursor-color: @dawn; }
+listview { spacing: 6px; scrollbar: false; cycle: false; fixed-height: true; }
+element { padding: 8px; border: 2px; border-color: transparent; spacing: 8px; cursor: pointer; }
+element selected { background-color: #EEF4F514; border-color: @dawn; }
+element-text { background-color: transparent; text-color: inherit; vertical-align: 0.5; }
+element normal.normal, element alternate.normal { text-color: @light; }
+element selected.normal { text-color: @light; }
+element-icon { background-color: transparent; }
+mode-switcher { spacing: 6px; }
+button { padding: 8px; border: 2px; border-color: transparent; background-color: #EEF4F514; text-color: @muted; horizontal-align: 0.5; cursor: pointer; }
+button selected { border-color: @dawn; text-color: @light; }

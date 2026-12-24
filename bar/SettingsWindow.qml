@@ -27,7 +27,7 @@ FloatingWindow {
             x: 8
             y: 8
             width: parent.width - 16
-            radius: 6
+            radius: Theme.round(6)
             icon: "magnifying-glass"
             label: Lang.t("ค้นหาการตั้งค่า", "Search settings")
             onEscaped: text = ""
@@ -51,7 +51,7 @@ FloatingWindow {
                         width: parent.width
                         Press {
                             width: parent.width
-                            radius: 6
+                            radius: Theme.round(6)
                             rest: entry.current ? Theme.fill2 : "transparent"
                             label: Prefs.text(entry.modelData.label)
                             Accessible.selected: entry.current
@@ -112,7 +112,7 @@ FloatingWindow {
                 visible: Hypr.trial !== null
                 width: parent.width
                 height: 56
-                radius: 12
+                radius: Theme.round(12)
                 color: Theme.fill2
                 Accessible.role: Accessible.AlertMessage
                 Accessible.name: ask.text

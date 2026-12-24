@@ -119,8 +119,8 @@ Column {
                     id: connectedBody
                     Row {
                         spacing: 8
-                        TextButton { width: 166; inverse: true; label: Lang.t("ลืมอุปกรณ์นี้", "Forget"); onClicked: { root.opened = null; row.modelData.forget(); } }
-                        TextButton { width: 166; inverse: true; label: Lang.t("ตัดการเชื่อมต่อ", "Disconnect"); onClicked: { root.opened = null; row.modelData.disconnect(); } }
+                        TextButton { width: 166; label: Lang.t("ลืมอุปกรณ์นี้", "Forget"); onClicked: { root.opened = null; row.modelData.forget(); } }
+                        TextButton { width: 166; label: Lang.t("ตัดการเชื่อมต่อ", "Disconnect"); onClicked: { root.opened = null; row.modelData.disconnect(); } }
                     }
                 }
             }

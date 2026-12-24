@@ -33,7 +33,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             width: 32
             height: 32
-            radius: 6
+            radius: Theme.round(6)
             rest: "transparent"
             icon: "arrow-counter-clockwise"
             label: Lang.t("คืนค่าเดิมของ ", "Reset ") + root.name

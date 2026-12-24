@@ -7,7 +7,7 @@ Item {
     property bool large: false
     height: text.height
 
-    Rectangle { width: 3; height: parent.height; radius: 2; color: Agenda.color(root.event) }
+    Rectangle { width: 3; height: parent.height; radius: Theme.round(2); color: Agenda.color(root.event) }
     Column {
         id: text
         x: 13
@@ -42,7 +42,7 @@ Item {
                     required property var modelData
                     width: tag.implicitWidth + 16
                     height: 20
-                    radius: 6
+                    radius: Theme.round(6)
                     color: Agenda.tagColor(modelData.color)
                     Caption { id: tag; anchors.centerIn: parent; text: parent.modelData.name; color: "#0B1823"; font.weight: 500 }
                 }

@@ -146,13 +146,13 @@ Column {
                         Caption {
                             width: parent.width
                             wrapMode: Text.Wrap
-                            color: Theme.lightMuted
+                            color: Theme.muted
                             text: Lang.t("เครือข่ายนี้ให้ล็อกอินผ่านหน้าเว็บก่อน ถึงจะใช้เน็ตได้", "This network needs a web login before it gives you internet.")
                         }
                         Row {
                             spacing: 8
-                            TextButton { width: 166; inverse: true; label: Lang.t("ตัดการเชื่อมต่อ", "Disconnect"); onClicked: row.modelData.disconnect() }
-                            TextButton { width: 166; inverse: true; lit: true; label: Lang.t("เปิดหน้าล็อกอิน", "Open login"); onClicked: { Control.open = false; Quickshell.execDetached(["xdg-open", "http://neverssl.com"]); } }
+                            TextButton { width: 166; label: Lang.t("ตัดการเชื่อมต่อ", "Disconnect"); onClicked: row.modelData.disconnect() }
+                            TextButton { width: 166; lit: true; label: Lang.t("เปิดหน้าล็อกอิน", "Open login"); onClicked: { Control.open = false; Quickshell.execDetached(["xdg-open", "http://neverssl.com"]); } }
                         }
                     }
                 }
@@ -160,11 +160,11 @@ Column {
                     id: connectedBody
                     Column {
                         spacing: 10
-                        Caption { id: address; visible: text !== ""; color: Theme.lightMuted }
+                        Caption { id: address; visible: text !== ""; color: Theme.muted }
                         Row {
                             spacing: 8
-                            TextButton { width: 166; inverse: true; label: Lang.t("ลืมเครือข่ายนี้", "Forget"); onClicked: { root.opened = null; row.modelData.forget(); } }
-                            TextButton { width: 166; inverse: true; label: Lang.t("ตัดการเชื่อมต่อ", "Disconnect"); onClicked: { root.opened = null; row.modelData.disconnect(); } }
+                            TextButton { width: 166; label: Lang.t("ลืมเครือข่ายนี้", "Forget"); onClicked: { root.opened = null; row.modelData.forget(); } }
+                            TextButton { width: 166; label: Lang.t("ตัดการเชื่อมต่อ", "Disconnect"); onClicked: { root.opened = null; row.modelData.disconnect(); } }
                         }
                         Process {
                             running: true

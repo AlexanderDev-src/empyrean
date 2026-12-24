@@ -34,7 +34,7 @@ Item {
     Rectangle {
         width: root.mark
         height: root.mark
-        radius: 8
+        radius: Theme.round(8)
         color: root.small || picture.status === Image.Ready ? "transparent" : Theme.fill2
 
         Icon { anchors.centerIn: parent; visible: picture.status !== Image.Ready; name: root.glyph; fill: true }

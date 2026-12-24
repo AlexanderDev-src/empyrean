@@ -6,24 +6,39 @@ import Quickshell.Io
 // The Empyrean night palette, with whatever colors.json replaces. matugen writes that file.
 Singleton {
     readonly property var design: ({
-        wallpaper: "", ink: "#0B1823", light: "#EEF4F5", muted: "#B3C3CC", lightMuted: "#48606E", dawn: "#FFB59A", dawnText: "#2B130B"
+        wallpaper: "", ink: "#0B1823", light: "#EEF4F5", muted: "#B3C3CC", dawn: "#FFB59A", dawnText: "#2B130B"
     })
     property var colors: design
 
-    readonly property string wallpaper: colors.wallpaper.startsWith("/") ? colors.wallpaper : Quickshell.shellPath("../assets/empyrean-left.png")
-    readonly property color ink: colors.ink
-    readonly property color light: colors.light
-    readonly property color muted: colors.muted
-    readonly property color dawn: colors.dawn
-    readonly property color dawnText: colors.dawnText
+    readonly property string own: Quickshell.shellPath("../assets/empyrean-left.png")
+    readonly property string wallpaper: colors.wallpaper.startsWith("/") ? colors.wallpaper : own
+    property color ink: colors.ink
+    property color light: colors.light
+    property color muted: colors.muted
+    property color dawn: colors.dawn
+    property color dawnText: colors.dawnText
+    // New colors arrive while the new wallpaper spreads over the screen.
+    property bool ready: false
+    Component.onCompleted: ready = true
+    component Fade: ColorAnimation { duration: 1200; easing.type: Easing.BezierSpline; easing.bezierCurve: [0.22, 1, 0.36, 1, 1, 1] }
+    Behavior on ink { enabled: ready; Fade {} }
+    Behavior on light { enabled: ready; Fade {} }
+    Behavior on muted { enabled: ready; Fade {} }
+    Behavior on dawn { enabled: ready; Fade {} }
+    Behavior on dawnText { enabled: ready; Fade {} }
+
     readonly property color glassBar: Qt.alpha(ink, Config.get("bar.opacity") / 100)
     readonly property color glassPanel: Qt.alpha(ink, 0.82)
     readonly property color fill1: Qt.alpha(light, 0.08)
     readonly property color fill2: Qt.alpha(light, 0.14)
     readonly property color fill3: Qt.alpha(light, 0.22)
     readonly property color scrim: Qt.rgba(0.02, 0.047, 0.075, 0.44)
-    readonly property color rim: Qt.alpha(light, 0.10)
-    readonly property color lightMuted: colors.lightMuted // secondary text on "light"
+    readonly property color rim: Qt.alpha(light, 0.10) // between rows
+    readonly property color line: Qt.alpha(light, 0.28) // around panels
+
+    // One setting makes every corner rounder, windows and shell alike; at 0 all are square.
+    // "r" is the radius when that setting is 14.
+    function round(r) { return r * Config.get("frame.rounding") / 14; }
 
     // Fixed: these carry meaning, so the wallpaper must not change them.
     readonly property color warn: "#F2CF73"
@@ -42,9 +57,9 @@ Singleton {
 
     readonly property bool fromImage: colors.ink !== design.ink
 
-    // matugen writes the color files; watching them below does the rest.
+    // menu.sh runs matugen, which writes the color files; watching them below does the rest.
     function useImage(path) {
-        matugen.command = ["matugen", "image", path, "-c", Quickshell.shellPath("../matugen/config.toml"), "-m", "dark", "--prefer", "saturation", "-q"];
+        matugen.wanted = path;
         matugen.running = true;
     }
 
@@ -59,24 +74,31 @@ Singleton {
         kitty.setText("# Empyrean's own colors, from kitty/colors.conf\n");
     }
 
-    function pickImage() {
-        picker.running = true;
+    // The picture changes at once, the colors follow. Empyrean's own picture has Empyrean's colors.
+    function setWallpaper(path) {
+        colors = Object.assign({}, colors, { wallpaper: path });
+        if (path === own)
+            useDesignColors();
+        else
+            useImage(path);
     }
 
-    Process { id: matugen }
+    IpcHandler {
+        target: "theme"
+        function wallpaper(path: string): void { setWallpaper(path); }
+    }
+
     Process {
-        id: picker
-        command: ["sh", "-c", 'if command -v zenity >/dev/null; then zenity --file-selection --filename="$0" --file-filter="*.png *.jpg *.jpeg *.webp"; else kdialog --getopenfilename "$0" "*.png *.jpg *.jpeg *.webp"; fi', wallpaper]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const path = text.trim();
-                if (!path)
-                    return; // cancelled
-                if (fromImage)
-                    useImage(path);
-                else
-                    keepDesign(path);
-            }
+        id: matugen
+        property string wanted
+        property string now
+        command: [Quickshell.shellPath("../menu.sh"), "colors", wanted]
+        onStarted: now = wanted
+        onExited: code => {
+            if (now !== wanted)
+                running = true; // another picture was picked meanwhile
+            else if (code !== 0)
+                keepDesign(wanted); // no colors from this one, but the picture stays
         }
     }
     FileView { id: kitty; path: Quickshell.shellPath("../kitty-colors.conf"); preload: false; printErrors: false }

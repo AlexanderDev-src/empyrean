@@ -21,15 +21,14 @@ Press {
     Column {
         anchors { left: mark.right; leftMargin: 12; right: arrow.left; verticalCenter: parent.verticalCenter }
         Strong { width: parent.width; text: root.label; color: root.fg; elide: Text.ElideRight }
-        Caption { width: parent.width; text: root.detail; color: root.fgMuted; elide: Text.ElideRight }
+        Caption { width: parent.width; text: root.detail; color: Theme.muted; elide: Text.ElideRight }
     }
     Press {
         id: arrow
         anchors { right: parent.right; rightMargin: 4; verticalCenter: parent.verticalCenter }
         width: 32
         height: 56
-        radius: 8
-        inverse: root.lit
+        radius: Theme.round(8)
         rest: "transparent"
         label: root.openLabel
         onClicked: root.opened()

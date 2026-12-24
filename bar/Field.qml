@@ -13,7 +13,7 @@ Rectangle {
     signal escaped
 
     height: 40
-    radius: 12
+    radius: Theme.round(12)
     color: Theme.fill1
     border { width: bad ? 2 : input.activeFocus ? 1 : 0; color: bad ? Theme.alert : Theme.muted }
 
@@ -57,7 +57,7 @@ Rectangle {
             visible: root.secret
             width: 32
             height: 32
-            radius: 6
+            radius: Theme.round(6)
             rest: "transparent"
             icon: root.peek ? "eye-slash" : "eye"
             label: root.peek ? Lang.t("ซ่อนรหัสผ่าน", "Hide password") : Lang.t("แสดงรหัสผ่าน", "Show password")
@@ -68,7 +68,7 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             width: chip.implicitWidth + 16
             height: 28
-            radius: 6
+            radius: Theme.round(6)
             color: Theme.fill2
             Label { id: chip; anchors.centerIn: parent; text: Keyboard.layout }
         }

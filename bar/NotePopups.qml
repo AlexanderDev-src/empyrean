@@ -70,9 +70,9 @@ PanelWindow {
                 Rectangle {
                     id: card
                     anchors.fill: parent
-                    radius: 22
+                    radius: Theme.round(22)
                     color: Theme.glassPanel
-                    border { width: 1; color: Theme.rim }
+                    border { width: 1; color: Theme.line }
                     Accessible.role: Accessible.Notification
                     Accessible.name: content.app + ", " + (popup.modelData?.summary ?? "") + ", " + (popup.modelData?.body ?? "")
 

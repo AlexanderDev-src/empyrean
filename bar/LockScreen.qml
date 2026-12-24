@@ -109,7 +109,7 @@ Item {
         Rectangle {
             width: parent.width
             height: 56
-            radius: 12
+            radius: Theme.round(12)
             color: Theme.glassPanel
             border { width: root.wrong ? 2 : 1; color: root.wrong ? Theme.alert : Theme.rim }
 
@@ -128,7 +128,7 @@ Item {
                 spacing: 8
                 Repeater {
                     model: Math.min(root.lock.password.length, 12) // stops growing, so it also hides long lengths
-                    Rectangle { anchors.verticalCenter: parent.verticalCenter; width: 9; height: 9; radius: 5; color: Theme.light; opacity: root.lock.state === "checking" ? 0.45 : 1 }
+                    Rectangle { anchors.verticalCenter: parent.verticalCenter; width: 9; height: 9; radius: Theme.round(5); color: Theme.light; opacity: root.lock.state === "checking" ? 0.45 : 1 }
                 }
                 Rectangle { anchors.verticalCenter: parent.verticalCenter; visible: root.lock.state !== "checking"; width: 2; height: 22; color: Theme.dawn }
             }
@@ -144,7 +144,7 @@ Item {
                 anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
                 width: chip.implicitWidth + 24
                 height: 40
-                radius: 6
+                radius: Theme.round(6)
                 rest: Theme.fill2
                 activeFocusOnTab: false // Tab must not take the keys away from the password
                 label: Lang.t("ภาษาแป้นพิมพ์ " + Keyboard.layout + " กดเพื่อสลับ", "Keyboard layout " + Keyboard.layout + ", press to switch")

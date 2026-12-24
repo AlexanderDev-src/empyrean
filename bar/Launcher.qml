@@ -34,9 +34,9 @@ PanelWindow {
         y: Math.round((parent.height - height) / 2) - (window.shown ? 0 : 8)
         width: 800
         height: 526
-        radius: 22
+        radius: Theme.round(22)
         color: Theme.glassPanel
-        border { width: 1; color: Theme.rim }
+        border { width: 1; color: Theme.line }
         opacity: scrim.opacity
         Accessible.role: Accessible.Dialog
         Accessible.name: Lang.t("เปิดแอป", "Open an app")
@@ -62,7 +62,7 @@ PanelWindow {
             y: 10
             width: parent.width - 20
             height: 56
-            radius: 12
+            radius: Theme.round(12)
             color: Theme.fill1
 
             Icon { id: glass; anchors { left: parent.left; leftMargin: 16; verticalCenter: parent.verticalCenter } name: "magnifying-glass" }
@@ -132,8 +132,9 @@ PanelWindow {
                 Rectangle {
                     width: parent.width - 8
                     height: 138
-                    radius: 12
-                    color: cell.current ? Theme.fill2 : "transparent"
+                    radius: Theme.round(12)
+                    color: cell.current ? Theme.fill1 : "transparent"
+                    border { width: cell.current ? 2 : 0; color: Theme.dawn }
                     Accessible.role: Accessible.ListItem
                     Accessible.name: label.text
                     Accessible.selected: cell.current
@@ -147,16 +148,15 @@ PanelWindow {
                         y: 22
                         width: 64
                         height: 64
-                        radius: 12
-                        color: cell.current ? Theme.light : Theme.fill1
-                        Behavior on color { ColorAnimation { duration: 120; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeState } }
+                        radius: Theme.round(12)
+                        color: Theme.fill1
 
                         Icon {
                             anchors.centerIn: parent
                             visible: picture.status !== Image.Ready
                             name: tile.glyph || "app-window"
                             font.pixelSize: 28
-                            color: cell.current ? Theme.ink : Theme.light
+                            color: Theme.light
                         }
                         Image {
                             id: picture

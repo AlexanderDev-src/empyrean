@@ -6,7 +6,7 @@ ShellRoot {
 
     // awww holds the picture in about 3 MB. Drawing it here cost about 60 MB.
     function showWallpaper() {
-        Quickshell.execDetached(["awww", "img", Theme.wallpaper, "--transition-type", "none"]);
+        Quickshell.execDetached([Quickshell.shellPath("../menu.sh"), "show", Theme.wallpaper]);
     }
 
     Component.onCompleted: {

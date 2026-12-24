@@ -18,5 +18,6 @@ Singleton {
         target: "settings"
         function open(page: string): void { root.show(page); }
         function close(): void { root.open = false; }
+        function toggle(page: string): void { if (root.open && root.page === page) root.open = false; else root.show(page); }
     }
 }

@@ -42,9 +42,9 @@ PanelWindow {
         y: shown ? 6 : -2
         width: window.notes ? 730 : 380
         height: page.implicitHeight + 20
-        radius: 22
+        radius: Theme.round(22)
         color: Theme.glassPanel
-        border { width: 1; color: Theme.rim }
+        border { width: 1; color: Theme.line }
         opacity: shown ? 1 : 0
         onOpacityChanged: if (opacity === 0 && ready && !Control.open) Control.alive = false
 

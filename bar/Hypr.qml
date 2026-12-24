@@ -60,8 +60,11 @@ Singleton {
     }
 
     function write() {
-        if (file.text() !== text)
-            file.setText(text);
+        if (file.text() === text)
+            return;
+        file.setText(text);
+        if (Quickshell.env("EMPYREAN_TRY"))
+            Quickshell.execDetached([Quickshell.shellPath("../session/try.sh"), "look"]);
     }
 
     function keep() {

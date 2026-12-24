@@ -11,7 +11,7 @@ Column {
 
     MonthHeader {
         width: parent.width
-        IconButton { width: 32; height: 32; radius: 6; rest: "transparent"; icon: "arrows-out"; label: Lang.t("เปิดเต็มจอ", "Full screen"); onClicked: Agenda.show() }
+        IconButton { width: 32; height: 32; radius: Theme.round(6); rest: "transparent"; icon: "arrows-out"; label: Lang.t("เปิดเต็มจอ", "Full screen"); onClicked: Agenda.show() }
     }
 
     Grid {
@@ -38,7 +38,7 @@ Column {
                     anchors.centerIn: parent
                     width: 32
                     height: 32
-                    radius: 16
+                    radius: Theme.round(16)
                     rest: cell.today ? Theme.dawn : cell.modelData === Agenda.day ? Theme.fill3 : "transparent"
                     label: Agenda.dayName(cell.modelData) + ", " + cell.items.length + Lang.t(" รายการ", " items")
                     onClicked: Agenda.pick(cell.modelData)
@@ -55,7 +55,7 @@ Column {
                         spacing: 2
                         Repeater {
                             model: cell.items.slice(0, 3)
-                            Rectangle { required property var modelData; width: 4; height: 4; radius: 2; color: cell.today ? Theme.dawnText : Agenda.color(modelData) }
+                            Rectangle { required property var modelData; width: 4; height: 4; radius: Theme.round(2); color: cell.today ? Theme.dawnText : Agenda.color(modelData) }
                         }
                     }
                 }

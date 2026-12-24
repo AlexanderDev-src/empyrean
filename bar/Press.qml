@@ -1,21 +1,20 @@
 import QtQuick
 
-// Every button. "lit" means on: light ground, dark text.
-// "inverse" is for a button that sits on a light row; there "lit" is its main action.
+// Every button. "lit" means on or chosen, and is a frame. "main" is the one action to take, and is solid.
 Rectangle {
     id: root
     property string label
     property bool lit: false
-    property bool inverse: false
+    property bool main: false
     property color rest: Theme.fill1
-    readonly property color fg: lit !== inverse ? Theme.ink : Theme.light
-    readonly property color fgMuted: lit !== inverse ? Theme.lightMuted : Theme.muted
+    readonly property color fg: main ? Theme.dawnText : Theme.light
     signal clicked
 
     implicitHeight: 40
-    radius: 12
-    color: inverse ? (lit ? Theme.ink : Qt.alpha(Theme.ink, mouse.containsMouse ? 0.14 : rest.a === 0 ? 0 : 0.08))
-        : lit ? Theme.light : mouse.pressed ? Theme.fill3 : mouse.containsMouse ? Theme.fill2 : rest
+    radius: Theme.round(12)
+    color: main ? (mouse.containsMouse ? Qt.lighter(Theme.dawn, 1.12) : Theme.dawn)
+        : mouse.pressed ? Theme.fill3 : mouse.containsMouse ? Theme.fill2 : rest
+    border { width: lit && !main ? 2 : 0; color: Theme.dawn }
     opacity: enabled ? 1 : 0.45
     activeFocusOnTab: enabled
     Accessible.role: Accessible.Button
@@ -30,7 +29,7 @@ Rectangle {
     Rectangle {
         anchors { fill: parent; margins: -4 }
         visible: root.activeFocus
-        radius: root.radius + 4
+        radius: root.radius > 0 ? root.radius + 4 : 0
         color: "transparent"
         border { width: 2; color: Theme.dawn }
     }

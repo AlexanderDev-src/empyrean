@@ -17,7 +17,7 @@ Rectangle {
     }
 
     implicitHeight: 40
-    radius: 12
+    radius: Theme.round(12)
     color: Theme.fill1
     activeFocusOnTab: true
     Accessible.role: Accessible.Slider
@@ -30,7 +30,7 @@ Rectangle {
     Rectangle {
         anchors { fill: parent; margins: -4 }
         visible: root.activeFocus
-        radius: root.radius + 4
+        radius: root.radius > 0 ? root.radius + 4 : 0
         color: "transparent"
         border { width: 2; color: Theme.dawn }
     }

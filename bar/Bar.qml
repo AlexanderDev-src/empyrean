@@ -17,6 +17,8 @@ PanelWindow {
     Component.onCompleted: if (main) Control.mainBar = bar
     color: Theme.glassBar
 
+    Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Theme.line }
+
     SystemClock { id: clock; precision: SystemClock.Minutes }
 
     Row {
@@ -49,7 +51,7 @@ PanelWindow {
         anchors.centerIn: parent
         width: middle.implicitWidth + 24
         height: 30
-        radius: 15
+        radius: Theme.round(15)
         rest: Control.open && Control.page === "notifications" && Control.bar === bar ? Theme.fill3 : "transparent"
         label: time.text + (Weather.ready ? ", " + Weather.degrees + " " + Weather.now.text : "") + ", " + Lang.t("เปิดปฏิทินและการแจ้งเตือน", "open calendar and notifications")
         onClicked: Control.toggle("notifications", bar)
@@ -80,7 +82,7 @@ PanelWindow {
             visible: Notes.unread > 0
             width: bell.implicitWidth + 24
             height: 30
-            radius: 15
+            radius: Theme.round(15)
             rest: "transparent"
             label: Lang.t("เปิดการแจ้งเตือน " + Notes.unread + " รายการ", "Open " + Notes.unread + " notifications")
             onClicked: Control.toggle("notifications", bar)

@@ -5,7 +5,7 @@ Rectangle {
     id: root
     property string label
     property string sub
-    property color subColor: header.fgMuted
+    property color subColor: Theme.muted
     property string icon
     property string ghost // full-strength shape, drawn faint behind the icon
     property string trailing
@@ -18,14 +18,14 @@ Rectangle {
 
     width: parent?.width ?? 0
     height: header.height + (expanded ? content.height + 12 : 0)
-    radius: 12
-    color: lit ? Theme.light : expanded ? Theme.fill1 : "transparent"
+    radius: Theme.round(12)
+    color: lit || expanded ? Theme.fill1 : "transparent"
+    border { width: lit ? 2 : 0; color: Theme.dawn }
 
     Press {
         id: header
         width: parent.width
         height: root.sub ? 52 : 44
-        lit: root.lit
         rest: "transparent"
         label: root.label + (root.sub ? ", " + root.sub : "")
         onClicked: root.activated()
@@ -53,8 +53,8 @@ Rectangle {
         Row {
             id: end
             anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
-            Label { visible: root.trailing !== ""; text: root.trailing; color: header.fgMuted }
-            Icon { visible: root.trailingIcon !== ""; name: root.trailingIcon; font.pixelSize: 18; color: header.fgMuted }
+            Label { visible: root.trailing !== ""; text: root.trailing; color: Theme.muted }
+            Icon { visible: root.trailingIcon !== ""; name: root.trailingIcon; font.pixelSize: 18; color: Theme.muted }
         }
     }
 

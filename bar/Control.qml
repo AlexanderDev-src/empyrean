@@ -39,6 +39,7 @@ Singleton {
             return page;
         }
         function close(): void { root.open = false; }
-        function toggle(): void { root.toggle("home"); }
+        // Another page while it is open goes to that page.
+        function toggle(page: string): string { if (!root.open || root.page !== page) return open(page); close(); return ""; }
     }
 }

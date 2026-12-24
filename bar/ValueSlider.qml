@@ -15,7 +15,7 @@ Row {
         id: track
         width: 200
         height: 28
-        radius: 8
+        radius: Theme.round(8)
         color: Theme.fill2
         activeFocusOnTab: true
         Accessible.role: Accessible.Slider
@@ -29,14 +29,14 @@ Row {
         Rectangle {
             anchors { fill: parent; margins: -4 }
             visible: track.activeFocus
-            radius: 12
+            radius: Theme.round(12)
             color: "transparent"
             border { width: 2; color: Theme.dawn }
         }
         Rectangle {
             width: 14 + (parent.width - 14) * Math.max(0, Math.min(1, (root.value - root.min) / (root.max - root.min)))
             height: parent.height
-            radius: 8
+            radius: Theme.round(8)
             color: Theme.light
         }
         MouseArea {

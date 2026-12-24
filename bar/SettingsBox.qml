@@ -12,7 +12,7 @@ Column {
     Rectangle {
         width: parent.width
         height: rows.height
-        radius: 12
+        radius: Theme.round(12)
         color: Theme.fill1
         Column {
             id: rows
