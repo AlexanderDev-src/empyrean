@@ -44,4 +44,9 @@ ShellRoot {
         active: Apps.alive
         Launcher {}
     }
+
+    LazyLoader {
+        active: Osd.alive
+        OsdWindow {}
+    }
 }

@@ -113,7 +113,7 @@ Column {
     Column {
         width: parent.width
         spacing: 6
-        visible: light.available
+        visible: Backlight.available
         Item {
             width: parent.width
             height: 18
@@ -124,11 +124,10 @@ Column {
             width: parent.width
             label: lightTitle.text
             icon: "sun"
-            value: light.value
-            onMoved: to => light.set(to)
+            value: Backlight.value
+            onMoved: to => Backlight.set(to)
         }
     }
-    Backlight { id: light; visible: false }
 
     Item {
         width: parent.width
