@@ -80,10 +80,10 @@ PanelWindow {
                 Accessible.name: hint.text
                 onAccepted: card.launch()
                 Keys.onPressed: event => {
-                    const by = { [Qt.Key_Right]: 1, [Qt.Key_Left]: -1, [Qt.Key_Down]: 6, [Qt.Key_Up]: -6 }[event.key];
+                    const by = { [Qt.Key_Right]: 1, [Qt.Key_Left]: -1, [Qt.Key_Down]: grid.columns, [Qt.Key_Up]: -grid.columns }[event.key];
                     if (event.key === Qt.Key_Escape)
                         Apps.open = false;
-                    else if (by && (Math.abs(by) === 6 || cursorPosition === text.length))
+                    else if (by && (Math.abs(by) > 1 || cursorPosition === text.length))
                         card.move(by);
                     else
                         return;
@@ -110,9 +110,10 @@ PanelWindow {
             id: grid
             x: 10
             y: 76
-            width: 786 // six cells of 131; the last one's gap sits past the padding
+            readonly property int columns: Config.get("launcher.columns")
+            width: 788 // the last cell's gap sits past the padding
             height: 440
-            cellWidth: 131
+            cellWidth: Math.floor(788 / columns)
             cellHeight: 146
             clip: true
             boundsBehavior: Flickable.StopAtBounds
@@ -125,11 +126,11 @@ PanelWindow {
                 required property var modelData
                 required property int index
                 readonly property bool current: GridView.isCurrentItem
-                width: 131
+                width: grid.cellWidth
                 height: 146
 
                 Rectangle {
-                    width: 123
+                    width: parent.width - 8
                     height: 138
                     radius: 12
                     color: cell.current ? Theme.fill2 : "transparent"
@@ -170,7 +171,7 @@ PanelWindow {
                     Label {
                         id: label
                         anchors { horizontalCenter: parent.horizontalCenter; top: tile.bottom; topMargin: 10 }
-                        width: Math.min(implicitWidth, 112)
+                        width: Math.min(implicitWidth, parent.width - 11)
                         text: cell.modelData?.name ?? ""
                         elide: Text.ElideRight
                     }

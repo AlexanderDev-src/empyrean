@@ -10,7 +10,8 @@ Singleton {
     property bool open: false
     property bool alive: false
     property var screen: null
-    readonly property var list: DesktopEntries.applications.values.filter(a => !a.noDisplay)
+    readonly property var list: [settings, ...DesktopEntries.applications.values.filter(a => !a.noDisplay)]
+    readonly property var settings: ({ id: "empyrean-settings", name: Lang.t("ตั้งค่า", "Settings"), keywords: ["settings", "ตั้งค่า", "empyrean"], icon: "", open: () => Settings.show("home") })
 
     // Both rows of 33 keys, in the same order: Kedmanee and QWERTY.
     readonly property string kedmanee: "ๆไำพะัีรนยบลฟหกดเ้่าสวงผปแอิืทมใฝ"
@@ -23,7 +24,7 @@ Singleton {
         "proton mail": "envelope-simple", "proton calendar": "calendar-blank", "proton pass": "key", "visual studio code": "git-branch",
         "virtual machine manager": "desktop", "mpv media player": "film-strip", "mpv": "film-strip", "discord": "chat-circle",
         "steam": "game-controller", "obsidian": "notebook", "gimp": "image", "obs studio": "video-camera", "calculator": "calculator",
-        "qalculate!": "calculator", "system settings": "gear-six", "hyprmod": "gear-six",
+        "qalculate!": "calculator", "system settings": "gear-six", "settings": "gear-six", "ตั้งค่า": "gear-six", "hyprmod": "gear-six",
         "github": "git-branch", "pacman": "download-simple", "screenshot": "image", "grim": "image", "battery": "battery-low"
     })
 
@@ -57,10 +58,10 @@ Singleton {
     }
 
     // { apps, fixed }: "fixed" is the query after switching keyboard layout, when that is what matched.
-    function search(apps, counts, text) {
+    function search(apps, counts, text, fixLayout = true) {
         const query = text.trim().toLowerCase();
         const found = rank(apps, counts, query);
-        if (found.length > 0)
+        if (found.length > 0 || !fixLayout)
             return { apps: found, fixed: "" };
         for (const fixed of [swap(query, kedmanee, qwerty), swap(query, qwerty, kedmanee)]) {
             const again = fixed === query ? [] : rank(apps, counts, fixed);
@@ -71,7 +72,7 @@ Singleton {
     }
 
     function find(text) {
-        return search(list, usage.counts, text);
+        return search(list, Config.get("launcher.sort") === "used" ? usage.counts : {}, text, Config.get("launcher.fixLayout"));
     }
 
     function run(app) {
@@ -80,6 +81,8 @@ Singleton {
         counts[app.id] = (counts[app.id] ?? 0) + 1;
         usage.counts = counts;
         file.writeAdapter();
+        if (app.open)
+            return app.open();
         // DesktopEntry.execute() ignores "Terminal=true"
         Quickshell.execDetached({ command: app.runInTerminal ? ["kitty", "-e", ...app.command] : app.command, workingDirectory: app.workingDirectory || Quickshell.env("HOME") });
     }

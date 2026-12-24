@@ -5,13 +5,15 @@ Rectangle {
     property string label
     property string icon
     property real value: 0
-    property real shown: drag.pressed ? wanted : Math.max(0, Math.min(1, value))
+    property real max: 1
+    property real notch: 0.05 // one key press or wheel step
+    property real shown: drag.pressed ? wanted : Math.max(0, Math.min(max, value))
     property real wanted: 0
     signal moved(real to)
     signal iconClicked
 
     function step(by) {
-        moved(Math.max(0, Math.min(1, value + by)));
+        moved(Math.max(0, Math.min(max, value + by)));
     }
 
     implicitHeight: 40
@@ -20,10 +22,10 @@ Rectangle {
     activeFocusOnTab: true
     Accessible.role: Accessible.Slider
     Accessible.name: label + " " + percent.text
-    Keys.onRightPressed: step(0.05)
-    Keys.onUpPressed: step(0.05)
-    Keys.onLeftPressed: step(-0.05)
-    Keys.onDownPressed: step(-0.05)
+    Keys.onRightPressed: step(notch)
+    Keys.onUpPressed: step(notch)
+    Keys.onLeftPressed: step(-notch)
+    Keys.onDownPressed: step(-notch)
 
     Rectangle {
         anchors { fill: parent; margins: -4 }
@@ -34,7 +36,7 @@ Rectangle {
     }
 
     Rectangle {
-        width: 40 + (parent.width - 40) * root.shown
+        width: 40 + (parent.width - 40) * root.shown / root.max
         height: parent.height
         radius: parent.radius
         color: Theme.light
@@ -44,7 +46,7 @@ Rectangle {
         id: percent
         anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
         text: Math.round(root.shown * 100) + "%"
-        color: root.shown > 0.82 ? Theme.ink : Theme.light
+        color: root.shown / root.max > 0.82 ? Theme.ink : Theme.light
     }
 
     MouseArea {
@@ -53,7 +55,7 @@ Rectangle {
         cursorShape: Qt.PointingHandCursor
         preventStealing: true
         function at(x) {
-            root.wanted = Math.max(0, Math.min(1, (x - 20) / (width - 40)));
+            root.wanted = Math.max(0, Math.min(1, (x - 20) / (width - 40))) * root.max;
             root.moved(root.wanted);
         }
         onPressed: event => at(event.x)
@@ -62,7 +64,7 @@ Rectangle {
 
     WheelHandler {
         acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
-        onWheel: event => root.step(event.angleDelta.y / 120 * 0.05)
+        onWheel: event => root.step(event.angleDelta.y / 120 * root.notch)
     }
 
     Icon {

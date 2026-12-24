@@ -59,7 +59,7 @@ Column {
                 id: dnd
                 width: dndRow.implicitWidth + 28
                 label: Lang.t("ห้ามรบกวน", "Do not disturb")
-                lit: Config.dnd
+                lit: Notes.dnd
                 Accessible.checked: lit
                 onClicked: Notes.toggleDnd()
                 Row {

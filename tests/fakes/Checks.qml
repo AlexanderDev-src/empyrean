@@ -18,7 +18,15 @@ Item {
             is("English keys find the Thai app", names(Apps.swap("ไฟล์", Apps.kedmanee, Apps.qwerty)), [["ไฟล์"], "ไฟล์"]);
             is("found by what it does", names("inter")[0], ["Brave"]);
             is("nothing", names("qqqq"), [[], ""]);
+            is("layout fix can be turned off", Apps.search(apps, {}, "ิพฟอำ", false).apps.length, 0);
             is("both layouts have the same keys", Apps.kedmanee.length, Apps.qwerty.length);
+        },
+        () => {
+            const item = k => Prefs.byKey[k];
+            is("hand-edited values are checked", [Prefs.clean(item("bar.height"), 9000), Prefs.clean(item("bar.height"), "x"), Prefs.clean(item("bar.title"), 1), Prefs.clean(item("notify.corner"), "up")], [56, 42, true, "right"]);
+            is("only changes are stored", [Config.set("bar.height", 50), Config.values, Config.get("bar.height"), Config.set("bar.height", 42), Config.values], [undefined, { "bar.height": 50 }, 50, undefined, {}]);
+            is("every key is used once", new Set(Prefs.items.map(i => i.key)).size, Prefs.items.length);
+            is("settings search in both languages and on the wrong layout", ["ความสูง", "height", Apps.swap("ความสูง", Apps.kedmanee, Apps.qwerty)].map(q => Prefs.search(q)[0]?.key), ["bar.height", "bar.height", "bar.height"]);
         },
         () => { Net.join(n[2], "wrongpass") },
         () => { is("wrong password on new network: forgotten, old one back", [calls(), Net.failed === n[2], Net.wrongPassword, Net.active?.name, n[2].known], [["Room 304.psk", "Room 304.forget", "Home.connect"], true, true, "Home", false]); Net.join(n[2], "12345678") },
@@ -31,5 +39,5 @@ Item {
         () => { is("paired device that does not answer", [Bt.failed === d[3], Bt.busy], [true, null]); calls(); Bt.start(d[1]) }, null, null,
         () => { is("pairing refused", [Bt.failed === d[1], Bt.busy, d[1].paired], [true, null, false]); console.log("DONE failures=" + bad) }
     ]
-    Timer { interval: 400; running: true; repeat: true; onTriggered: { if (i >= steps.length) { running = false; return } const s = steps[i++]; if (s) s() } }
+    Timer { interval: 400; running: true; repeat: true; onTriggered: { if (i >= steps.length) { running = false; return } const s = steps[i++]; if (!s) return; try { s() } catch (e) { is("step " + i + " ran to the end", e.message, "") } } }
 }

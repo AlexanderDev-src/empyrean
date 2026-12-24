@@ -10,8 +10,9 @@ PanelWindow {
     WlrLayershell.namespace: "empyrean-panel"
     WlrLayershell.layer: WlrLayer.Overlay
     // Steps aside when the control center is open on the same corner.
-    readonly property bool aside: Control.open && Control.page !== "notifications"
-    anchors { top: true; right: true; bottom: true }
+    readonly property string corner: Config.get("notify.corner")
+    readonly property bool aside: corner === "right" && Control.open && Control.page !== "notifications"
+    anchors { top: true; right: corner === "right"; left: corner === "left"; bottom: true }
     margins.right: aside ? 386 : 0
     exclusiveZone: 0
     implicitWidth: 460
@@ -20,7 +21,7 @@ PanelWindow {
 
     Column {
         id: list
-        anchors { right: parent.right; rightMargin: 6 }
+        x: window.corner === "left" ? 6 : window.corner === "right" ? parent.width - width - 6 : (parent.width - width) / 2
         y: 6
         width: 380
         spacing: 6
@@ -55,7 +56,7 @@ PanelWindow {
                 HoverHandler { id: hover }
                 Timer {
                     running: !hover.hovered && popup.modelData?.urgency !== NotificationUrgency.Critical
-                    interval: 6000
+                    interval: Config.get("notify.timeout") * 1000
                     onTriggered: leave.start()
                 }
 

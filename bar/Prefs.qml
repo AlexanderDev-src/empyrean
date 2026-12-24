@@ -1,0 +1,132 @@
+pragma Singleton
+import QtQuick
+import Quickshell
+import Quickshell.Services.Pipewire
+
+// The one list of settings. The pages, the search, the overview and settings.json all read it,
+// so a new setting is one new line here plus Config.get("its.key") where it takes effect.
+//
+// Text is always [Thai, English]. An item with "get" and "set" shows something live, such as
+// the volume, and is not stored in the file.
+Singleton {
+    id: root
+    readonly property var pages: build()
+
+    function build() {
+        return [
+            { id: "home", icon: "house", label: ["ภาพรวม", "Overview"], groups: [], line: true },
+
+            { id: "net", icon: "wifi-high", label: ["เครือข่าย", "Network"], groups: [
+                { title: ["Wi-Fi", "Wi-Fi"], items: [
+                    toggle("wifi.enabled", ["Wi-Fi", "Wi-Fi"], false, { get: () => Net.enabled, set: v => Net.setEnabled(v) }),
+                    button("wifi.list", ["เครือข่ายทั้งหมด", "All networks"], ["เปิดรายการ", "Open list"], () => Control.show("wifi")) ] },
+                { title: ["บลูทูธ", "Bluetooth"], items: [
+                    toggle("bt.enabled", ["บลูทูธ", "Bluetooth"], false, { get: () => Bt.enabled, set: v => Bt.setEnabled(v) }),
+                    button("bt.list", ["อุปกรณ์ทั้งหมด", "All devices"], ["เปิดรายการ", "Open list"], () => Control.show("bluetooth")) ] } ] },
+
+            { id: "sound", icon: "speaker-high", label: ["เสียง", "Sound"], groups: [
+                { title: ["เสียงออก", "Output"], dynamic: () => root.outputs() },
+                { title: ["ระดับเสียง", "Volume"], items: [
+                    slider("audio.volume", ["ระดับเสียง", "Volume"], 0, 0, () => Config.get("audio.boost") ? 150 : 100, percent, { get: () => Math.round((Pipewire.defaultAudioSink?.audio?.volume ?? 0) * 100), set: v => { if (Pipewire.defaultAudioSink?.audio) Pipewire.defaultAudioSink.audio.volume = v / 100; } }),
+                    toggle("audio.boost", ["เร่งได้เกิน 100%", "Allow over 100%"], false, { hint: ["ลำโพงเล็กอาจเสียงแตก", "Small speakers may distort"] }),
+                    slider("audio.step", ["ระดับต่อการเลื่อนล้อหนึ่งครั้ง", "Change per wheel step"], 5, 1, 10, percent) ] } ] },
+
+            { id: "display", icon: "monitor", label: ["จอภาพ", "Display"], groups: [
+                { title: ["จอโน้ตบุ๊ก", "Laptop screen"], when: () => Backlight.available, items: [
+                    slider("display.brightness", ["ความสว่าง", "Brightness"], 0, 1, 100, percent, { get: () => Math.round(Backlight.value * 100), set: v => Backlight.set(v / 100) }) ] },
+                { title: ["ถนอมสายตา", "Eye comfort"], items: [
+                    choice("night.mode", ["แสงกลางคืน", "Night light"], "off", [["off", ["ปิด", "Off"]], ["night", ["กลางคืน", "At night"]], ["always", ["ตลอด", "Always"]]], { hint: ["กลางคืนคือ 19:00 ถึง 6:00", "Night is 19:00 to 6:00"] }),
+                    slider("night.temp", ["ความอุ่นของแสง", "Warmth"], 35, 10, 80, percent) ] } ] },
+
+            { id: "language", icon: "globe", label: ["ภาษา", "Language"], line: true, groups: [
+                { title: null, items: [
+                    choice("ui.language", ["ภาษาของหน้าจอ", "Interface language"], "th", [["th", ["ไทย", "ไทย"]], ["en", ["English", "English"]]]) ] } ] },
+
+            { id: "wallpaper", icon: "image", label: ["วอลเปเปอร์และสี", "Wallpaper and colors"], groups: [
+                { title: null, items: [
+                    button("theme.image", ["ภาพ", "Picture"], ["เลือกภาพ", "Choose"], () => Theme.pickImage()),
+                    choice("theme.colors", ["สี", "Colors"], "", [["design", ["ของธีม", "Empyrean"]], ["image", ["ตามภาพ", "From picture"]]], { get: () => Theme.fromImage ? "image" : "design", set: v => v === "image" ? Theme.useImage(Theme.wallpaper) : Theme.useDesignColors(), hint: ["สีเตือนไม่เปลี่ยนตามภาพ", "Warning colors never follow the picture"] }) ] } ] },
+
+            { id: "windows", icon: "app-window", label: ["หน้าต่างและแป้นพิมพ์", "Windows and keyboard"], line: true, groups: [
+                { title: ["ตั้งใน HyprMod", "Set in HyprMod"], items: [
+                    button("hyprmod.frame", ["ช่องว่าง มุมโค้ง blur เงา", "Gaps, corners, blur, shadow"], ["เปิด HyprMod", "Open HyprMod"], hyprmod),
+                    button("hyprmod.motion", ["Animation", "Animations"], ["เปิด HyprMod", "Open HyprMod"], hyprmod),
+                    button("hyprmod.input", ["แป้นพิมพ์ เมาส์ ทัชแพด", "Keyboard, mouse, touchpad"], ["เปิด HyprMod", "Open HyprMod"], hyprmod),
+                    button("hyprmod.monitors", ["ความละเอียดและอัตรารีเฟรชจอ", "Screen resolution and refresh rate"], ["เปิด HyprMod", "Open HyprMod"], hyprmod) ] } ] },
+
+            { id: "bar", icon: "align-top", label: ["Bar", "Bar"], groups: [
+                { title: ["หน้าตา", "Look"], items: [
+                    slider("bar.height", ["ความสูง Bar", "Bar height"], 42, 32, 56, v => v + " px"),
+                    slider("bar.opacity", ["ความทึบ Bar", "Bar opacity"], 58, 52, 100, percent), // at 50 and under the blur stops
+                    choice("bar.clock", ["รูปแบบเวลา", "Clock"], "24", [["24", ["24 ชม.", "24 h"]], ["12", ["12 ชม.", "12 h"]]]) ] },
+                { title: ["สิ่งที่แสดง", "What it shows"], items: [
+                    toggle("bar.title", ["ชื่อหน้าต่างที่ใช้อยู่", "Title of the current window"], true),
+                    toggle("bar.percent", ["ตัวเลขแบต", "Battery number"], true),
+                    toggle("bar.secondFull", ["แสดงครบบนจอที่สอง", "Show everything on the second screen"], false, { hint: ["ปกติจอที่สองมีแค่ workspace กับเวลา", "Normally it has only workspaces and the time"] }) ] } ] },
+
+            { id: "launcher", icon: "squares-four", label: ["Launcher", "Launcher"], groups: [
+                { title: ["การค้นหา", "Search"], items: [
+                    toggle("launcher.fixLayout", ["หาเจอแม้ลืมสลับแป้น", "Find apps typed on the wrong layout"], true, { hint: ["เช่น ิพฟอำ เจอ Brave", "Such as ิพฟอำ for Brave"] }),
+                    choice("launcher.sort", ["เรียงตาม", "Sort by"], "used", [["used", ["ใช้บ่อย", "Most used"]], ["name", ["ชื่อ", "Name"]]]),
+                    slider("launcher.columns", ["จำนวนคอลัมน์", "Columns"], 6, 4, 8, v => "" + v) ] } ] },
+
+            { id: "notifications", icon: "bell", label: ["การแจ้งเตือน", "Notifications"], groups: [
+                { title: ["Popup", "Popup"], items: [
+                    choice("notify.corner", ["ตำแหน่ง", "Position"], "right", [["left", ["ซ้าย", "Left"]], ["center", ["กลาง", "Center"]], ["right", ["ขวา", "Right"]]]),
+                    slider("notify.max", ["ซ้อนได้สูงสุด", "Most at once"], 3, 1, 5, v => Lang.t(v + " ใบ", "" + v)),
+                    slider("notify.timeout", ["หายเองใน", "Disappear after"], 6, 3, 15, v => Lang.t(v + " วิ", v + " s")),
+                    button("notify.test", ["ดูตัวอย่าง", "Preview"], ["ส่งหนึ่งใบ", "Send one"], () => Quickshell.execDetached(["notify-send", "-a", "Empyrean", Lang.t("ตัวอย่าง", "Preview"), Lang.t("หน้าตาจะเป็นแบบนี้", "This is how it looks")])) ] },
+                { title: ["ความเงียบ", "Quiet"], items: [
+                    toggle("notify.dnd", ["ห้ามรบกวน", "Do not disturb"], false, { hint: ["ใบด่วนยังเด้ง", "Urgent ones still appear"] }) ] } ] },
+
+            { id: "backup", icon: "archive", label: ["สำรองและคืนค่า", "Backup and reset"], groups: [
+                { title: ["ไฟล์ตั้งค่า", "Settings file"], items: [
+                    button("backup.open", ["settings.json", "settings.json"], ["เปิดไฟล์", "Open file"], () => Config.openFile(), { hint: ["มีเฉพาะค่าที่แก้ไว้", "Holds only what you changed"] }),
+                    button("backup.copy", ["สำรองไว้", "Make a backup"], ["สำรอง", "Back up"], () => Config.backup(), { hint: ["วางไว้ข้างไฟล์เดิม", "Saved next to the file"] }) ] },
+                { title: ["คืนค่า", "Reset"], items: [
+                    button("backup.reset", ["คืนค่าเริ่มต้นทั้งหมด", "Reset everything"], ["คืนค่าทั้งหมด", "Reset all"], () => Config.resetAll(), { danger: true, hint: ["ค่าเดิมถูกสำรองไว้ก่อนทุกครั้ง", "Your settings are backed up first"] }) ] } ] }
+        ];
+    }
+
+    readonly property var items: flat(pages, page => flat(page.groups, g => (g.items ?? []).map(item => Object.assign({ page }, item))))
+    readonly property var byKey: items.reduce((all, i) => { all[i.key] = i; return all; }, {})
+
+    // QML's JavaScript has no flatMap.
+    function flat(list, each) { return [].concat(...list.map(each)); }
+
+    function toggle(key, label, def, more) { return Object.assign({ type: "switch", key, label, def }, more); }
+    function slider(key, label, def, min, max, format, more) { return Object.assign({ type: "slider", key, label, def, min, max, format }, more); }
+    function choice(key, label, def, options, more) { return Object.assign({ type: "choice", key, label, def, options }, more); }
+    function button(key, label, action, run, more) { return Object.assign({ type: "button", key, label, action, run }, more); }
+    function percent(v) { return v + "%"; }
+    function hyprmod() { Quickshell.execDetached([Quickshell.shellPath("../hyprmod.sh")]); }
+    function text(pair) { return pair ? Lang.t(pair[0], pair[1]) : ""; }
+
+    function outputs() {
+        return Pipewire.nodes.values.filter(n => n.isSink && !n.isStream && n.audio).map(n => ({
+            type: "button", key: "output." + n.name, label: [n.description || n.name, n.description || n.name],
+            action: n === Pipewire.defaultAudioSink ? ["ใช้อยู่", "In use"] : ["ใช้อันนี้", "Use this"],
+            lit: n === Pipewire.defaultAudioSink, run: () => Pipewire.preferredDefaultAudioSink = n
+        }));
+    }
+
+    // settings.json can be edited by hand, so a stored value is checked before it is used.
+    function clean(item, value) {
+        if (item.type === "switch")
+            return typeof value === "boolean" ? value : item.def;
+        if (item.type === "slider")
+            return typeof value === "number" && isFinite(value) ? Math.max(item.min, Math.min(item.max, Math.round(value))) : item.def;
+        return item.options.some(o => o[0] === value) ? value : item.def;
+    }
+
+    function search(text) {
+        const has = q => items.filter(i => [i.key, ...i.label, ...i.page.label, ...(i.hint ?? []), ...flat(i.options ?? [], o => o[1])].join(" ").toLowerCase().includes(q));
+        const query = text.trim().toLowerCase();
+        for (const q of [query, Apps.swap(query, Apps.kedmanee, Apps.qwerty), Apps.swap(query, Apps.qwerty, Apps.kedmanee)]) {
+            const found = has(q);
+            if (found.length > 0)
+                return found;
+        }
+        return [];
+    }
+}

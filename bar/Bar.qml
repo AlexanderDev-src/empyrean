@@ -6,13 +6,14 @@ import Quickshell.Wayland
 PanelWindow {
     id: bar
     readonly property bool main: screen === Quickshell.screens[0]
+    readonly property bool full: main || Config.get("bar.secondFull")
     readonly property HyprlandMonitor monitor: Hyprland.monitorFor(screen)
     readonly property HyprlandToplevel focused: Hyprland.activeToplevel?.workspace?.active ? Hyprland.activeToplevel : null
 
     WlrLayershell.namespace: "empyrean-bar"
     anchors { top: true; left: true; right: true }
-    implicitHeight: 42
-    exclusiveZone: 42
+    implicitHeight: Config.get("bar.height")
+    exclusiveZone: implicitHeight
     Component.onCompleted: if (main) Control.mainBar = bar
     color: Theme.glassBar
 
@@ -25,7 +26,7 @@ PanelWindow {
         Workspaces { monitor: bar.monitor }
 
         Row {
-            visible: bar.main && bar.focused !== null
+            visible: bar.full && bar.focused !== null && Config.get("bar.title")
             anchors.verticalCenter: parent.verticalCenter
             spacing: 8
 
@@ -59,13 +60,14 @@ PanelWindow {
             // Qt's short Thai day names are not the ones on Thai calendars
             readonly property var thaiDays: ["อา.", "จ.", "อ.", "พ.", "พฤ.", "ศ.", "ส."]
             text: Lang.t(thaiDays[clock.date.getDay()], Qt.locale("en_GB").toString(clock.date, "ddd"))
-                + Qt.locale(Lang.t("th_TH", "en_GB")).toString(clock.date, " d MMM\u2002HH:mm")
+                + Qt.locale(Lang.t("th_TH", "en_GB")).toString(clock.date, " d MMM\u2002")
+                + (Config.get("bar.clock") === "12" ? clock.date.toLocaleTimeString(Qt.locale("en_US"), "h:mm AP") : Qt.formatTime(clock.date, "HH:mm"))
         }
     }
 
     Row {
         anchors { right: parent.right; rightMargin: 6; verticalCenter: parent.verticalCenter }
-        visible: bar.main
+        visible: bar.full
         spacing: 4
 
         Press {
@@ -80,10 +82,10 @@ PanelWindow {
                 id: bell
                 anchors.centerIn: parent
                 spacing: 6
-                Icon { anchors.verticalCenter: parent.verticalCenter; name: Config.dnd ? "bell-slash" : "bell"; fill: true; font.pixelSize: 18 }
+                Icon { anchors.verticalCenter: parent.verticalCenter; name: Notes.dnd ? "bell-slash" : "bell"; fill: true; font.pixelSize: 18 }
                 Label { anchors.verticalCenter: parent.verticalCenter; text: Notes.unread }
             }
         }
-        Loader { active: bar.main; sourceComponent: Status {} }
+        Loader { active: bar.full; sourceComponent: Status {} }
     }
 }

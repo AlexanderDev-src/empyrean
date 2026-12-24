@@ -49,4 +49,9 @@ ShellRoot {
         active: Osd.alive
         OsdWindow {}
     }
+
+    LazyLoader {
+        active: Settings.open
+        SettingsWindow {}
+    }
 }

@@ -59,13 +59,13 @@ Column {
         SmallTile {
             label: Lang.t("ห้ามรบกวน", "Do not disturb")
             icon: "bell-slash"
-            lit: Config.dnd
+            lit: Notes.dnd
             onClicked: Notes.toggleDnd()
         }
         SmallTile {
             label: Lang.t("แสงกลางคืน", "Night light")
             icon: "moon-stars"
-            lit: Config.nightLight
+            lit: NightLight.active
             onClicked: NightLight.toggle()
         }
         SmallTile {
@@ -100,6 +100,8 @@ Column {
             width: parent.width
             label: soundTitle.text
             enabled: !!root.sink?.audio
+            max: Config.get("audio.boost") ? 1.5 : 1
+            notch: Config.get("audio.step") / 100
             icon: root.sink?.audio?.muted ? "speaker-x" : value < 0.34 ? "speaker-low" : "speaker-high"
             value: root.sink?.audio?.muted ? 0 : root.sink?.audio?.volume ?? 0
             onMoved: to => {
@@ -145,11 +147,8 @@ Column {
             spacing: 8
             IconButton {
                 icon: "gear-six"
-                label: Lang.t("ตั้งค่าหน้าต่าง (HyprMod)", "Window settings (HyprMod)")
-                onClicked: {
-                    Control.open = false;
-                    Quickshell.execDetached([Quickshell.shellPath("../hyprmod.sh")]);
-                }
+                label: Lang.t("ตั้งค่า", "Settings")
+                onClicked: Settings.show("home")
             }
             IconButton {
                 icon: "power"

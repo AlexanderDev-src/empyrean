@@ -26,7 +26,13 @@ hl.config({
     },
   },
   input = { kb_layout = "us,th", kb_options = "grp:alt_shift_toggle" },
-  misc = { disable_hyprland_logo = true, disable_splash_rendering = true, background_color = "rgb(050c13)" },
+  misc = {
+    disable_hyprland_logo = true,
+    disable_splash_rendering = true,
+    background_color = "rgb(050c13)",
+    -- Otherwise Settings first opens on the workspace the shell was started from, not the current one.
+    initial_workspace_tracking = 0,
+  },
 })
 
 hl.curve("open", { type = "bezier", points = { { 0.16, 1 }, { 0.3, 1 } } })

@@ -63,7 +63,7 @@ Press {
                 onWheel: event => {
                     const audio = root.sink?.audio;
                     if (audio)
-                        audio.volume = Math.max(0, Math.min(1, audio.volume + event.angleDelta.y / 120 * 0.05));
+                        audio.volume = Math.max(0, Math.min(Config.get("audio.boost") ? 1.5 : 1, audio.volume + event.angleDelta.y / 120 * Config.get("audio.step") / 100));
                 }
             }
         }
@@ -80,6 +80,7 @@ Press {
             }
             Label {
                 anchors.verticalCenter: parent.verticalCenter
+                visible: Config.get("bar.percent")
                 text: Math.round(root.battery.percentage * 100) + "%"
                 color: root.tint
             }

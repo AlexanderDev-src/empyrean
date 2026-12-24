@@ -15,6 +15,7 @@ Text {
         "warning-circle": "\ue4e2", "circle-notch": "\ueb44",
         "terminal-window": "\ueae8", "brackets-curly": "\ue860", "code": "\ue1bc", "folder": "\ue24a", "calendar-blank": "\ue10a", "key": "\ue2d6",
         "film-strip": "\ue792", "notebook": "\ue34e", "video-camera": "\ue4da", "calculator": "\ue538", "app-window": "\ue5da",
+        "house": "\ue2c2", "monitor": "\ue32e", "align-top": "\ue512", "squares-four": "\ue464", "archive": "\ue00c", "arrow-counter-clockwise": "\ue038",
         "mouse": "\ue33a", "keyboard": "\ue2d8", "device-mobile": "\ue1e0", "device-tablet": "\ue1e6", "speaker-hifi": "\uea08",
         "watch": "\ue4e6", "desktop": "\ue560", "game-controller": "\ue26e"
     })

@@ -8,6 +8,10 @@ Singleton {
     property var times: ({}) // id -> arrival, in ms
     property var popups: []  // newest first
     property double seenAt: 0
+    readonly property bool dnd: Config.get("notify.dnd")
+    readonly property int most: Config.get("notify.max")
+    onDndChanged: if (dnd) popups = popups.filter(n => n.urgency === NotificationUrgency.Critical)
+    onMostChanged: popups = popups.slice(0, most)
     readonly property var all: server.trackedNotifications.values.slice().sort((a, b) => times[b.id] - times[a.id])
     readonly property int unread: all.filter(n => times[n.id] > seenAt).length
 
@@ -41,10 +45,7 @@ Singleton {
     }
 
     function toggleDnd() {
-        Config.dnd = !Config.dnd;
-        Config.save();
-        if (Config.dnd)
-            popups = popups.filter(n => n.urgency === NotificationUrgency.Critical);
+        Config.set("notify.dnd", !dnd);
     }
 
     NotificationServer {
@@ -57,7 +58,7 @@ Singleton {
         onNotification: note => {
             root.times[note.id] = Date.now();
             const reading = Control.open && Control.page === "notifications";
-            const quiet = reading || note.lastGeneration || (Config.dnd && note.urgency !== NotificationUrgency.Critical);
+            const quiet = reading || note.lastGeneration || (root.dnd && note.urgency !== NotificationUrgency.Critical);
             if (quiet && note.transient)
                 return; // untracked, so it is dropped
             note.tracked = true;
@@ -68,7 +69,7 @@ Singleton {
             if (reading)
                 root.seenAt = Date.now();
             if (!quiet)
-                root.popups = [note, ...root.popups.filter(n => n !== note)].slice(0, 3);
+                root.popups = [note, ...root.popups.filter(n => n !== note)].slice(0, root.most);
             if (root.all.length > 100)
                 root.all[root.all.length - 1].dismiss();
         }

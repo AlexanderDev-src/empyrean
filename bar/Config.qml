@@ -3,15 +3,60 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// The one settings file. A key saved here must be declared here, or saving drops it.
+// Reads and writes settings.json. It holds only what differs from the defaults in Prefs.qml.
 Singleton {
-    property alias language: adapter.language
-    property alias nightLight: adapter.nightLight
-    property alias dnd: adapter.dnd
+    id: root
+    property var values: ({})
+    property string broken: "" // text of a file we could not read, kept so saving does not lose it
+    readonly property var changed: Prefs.items.filter(i => i.key in values && !i.get)
 
-    function save() {
-        file.writeAdapter();
+    function get(key) {
+        const item = Prefs.byKey[key];
+        return key in values ? Prefs.clean(item, values[key]) : item.def;
     }
+
+    function set(key, value) {
+        const next = Object.assign({}, values);
+        if (value === Prefs.byKey[key].def)
+            delete next[key];
+        else
+            next[key] = value;
+        values = next;
+        save.restart();
+    }
+
+    function write() {
+        if (broken) {
+            copy.path = beside("broken");
+            copy.setText(broken);
+            broken = "";
+        }
+        file.setText(JSON.stringify(values, null, 4) + "\n");
+    }
+
+    function beside(word) {
+        return Quickshell.shellPath("../settings-" + word + "-" + Qt.formatDateTime(new Date(), "yyyyMMdd-HHmmss") + ".json");
+    }
+
+    function backup() {
+        copy.path = beside("backup");
+        copy.setText(JSON.stringify(values, null, 4) + "\n");
+    }
+
+    function resetAll() {
+        if (Object.keys(values).length > 0)
+            backup();
+        values = {};
+        write();
+    }
+
+    function openFile() {
+        write(); // it may not exist yet
+        Quickshell.execDetached(["xdg-open", file.path]);
+    }
+
+    // A drag changes the value many times a second; the file gets the last one.
+    Timer { id: save; interval: 150; onTriggered: root.write() }
 
     FileView {
         id: file
@@ -20,12 +65,20 @@ Singleton {
         watchChanges: true
         printErrors: false
         onFileChanged: reload()
-
-        JsonAdapter {
-            id: adapter
-            property string language: "th"
-            property bool nightLight: false
-            property bool dnd: false
+        onLoaded: {
+            if (save.running)
+                return; // ours is newer
+            try {
+                const read = JSON.parse(text() || "{}");
+                if (read === null || typeof read !== "object" || Array.isArray(read))
+                    throw new Error("not an object");
+                root.values = read;
+                root.broken = "";
+            } catch (error) {
+                console.warn("settings.json is not valid, keeping the current settings:", error.message);
+                root.broken = text();
+            }
         }
     }
+    FileView { id: copy; preload: false; printErrors: false }
 }
