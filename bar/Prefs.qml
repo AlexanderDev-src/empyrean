@@ -38,6 +38,12 @@ Singleton {
                     choice("night.mode", ["แสงกลางคืน", "Night light"], "off", [["off", ["ปิด", "Off"]], ["night", ["กลางคืน", "At night"]], ["always", ["ตลอด", "Always"]]], { hint: ["กลางคืนคือ 19:00 ถึง 6:00", "Night is 19:00 to 6:00"] }),
                     slider("night.temp", ["ความอุ่นของแสง", "Warmth"], 35, 10, 80, percent) ] } ] },
 
+            { id: "weather", icon: "cloud-sun", label: ["อากาศ", "Weather"], groups: [
+                { title: null, items: [
+                    toggle("weather.on", ["แสดงอากาศ", "Show the weather"], true, { hint: ["ส่งพิกัดเมืองไปที่ Open-Meteo ทุก 30 นาที", "Sends the city's position to Open-Meteo every 30 minutes"] }),
+                    { type: "place", key: "weather.place", label: ["เมือง", "City"], def: null, describe: v => v ? v.name : Lang.t("ยังไม่ได้เลือก", "Not chosen yet") }] },
+                { title: ["ผลการค้นหา", "Search results"], dynamic: () => Weather.found.map(f => button("place." + f.label, [f.label, f.label], ["เลือก", "Choose"], () => { Config.set("weather.place", f.place); Weather.found = []; })) } ] },
+
             { id: "language", icon: "globe", label: ["ภาษา", "Language"], groups: [
                 { title: null, items: [
                     choice("ui.language", ["ภาษาของหน้าจอ", "Interface language"], "th", [["th", ["ไทย", "ไทย"]], ["en", ["English", "English"]]]) ] } ] },
@@ -123,6 +129,8 @@ Singleton {
     function clean(item, value) {
         if (item.type === "switch")
             return typeof value === "boolean" ? value : item.def;
+        if (item.type === "place")
+            return value && typeof value.name === "string" && Math.abs(value.lat) <= 90 && Math.abs(value.lon) <= 180 ? value : item.def;
         if (item.type === "slider")
             return typeof value === "number" && isFinite(value) ? Math.max(item.min, Math.min(item.max, Math.round(value))) : item.def;
         return item.options.some(o => o[0] === value) ? value : item.def;

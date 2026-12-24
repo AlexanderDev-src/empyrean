@@ -7,7 +7,7 @@ Item {
     readonly property var value: item.get ? item.get() : item.type === "button" ? undefined : Config.get(item.key)
     readonly property bool changed: !item.get && item.type !== "button" && item.key in Config.values
     readonly property string name: Prefs.text(item.label)
-    readonly property string hint: [showPage && item.page ? Prefs.text(item.page.label) : "", Prefs.text(item.hint)].filter(t => t).join(": ")
+    readonly property string hint: [showPage && item.page ? Prefs.text(item.page.label) : "", Prefs.text(item.hint), item.describe ? item.describe(value) : ""].filter(t => t).join(": ")
     height: 56
 
     function write(to) {
@@ -41,7 +41,7 @@ Item {
         }
         Loader {
             anchors.verticalCenter: parent.verticalCenter
-            sourceComponent: ({ switch: switchControl, slider: sliderControl, choice: choiceControl, button: buttonControl })[root.item.type]
+            sourceComponent: ({ switch: switchControl, slider: sliderControl, choice: choiceControl, place: placeControl, button: buttonControl })[root.item.type]
         }
     }
 
@@ -63,6 +63,16 @@ Item {
     Component {
         id: choiceControl
         Segments { label: root.name; options: root.item.options; value: root.value; onPicked: to => root.write(to) }
+    }
+    Component {
+        id: placeControl
+        Field {
+            width: 260
+            icon: "magnifying-glass"
+            label: Lang.t("พิมพ์ชื่อเมืองแล้วกด Enter", "Type a city, then Enter")
+            onAccepted: Weather.searchPlace(text)
+            onEscaped: text = ""
+        }
     }
     Component {
         id: buttonControl

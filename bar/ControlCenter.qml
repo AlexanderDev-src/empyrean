@@ -12,7 +12,7 @@ PanelWindow {
     WlrLayershell.namespace: "empyrean-panel"
     anchors { top: true; right: !window.notes; bottom: true }
     exclusiveZone: 0
-    implicitWidth: notes ? 580 : 460 // the panel plus room for its shadow
+    implicitWidth: notes ? 890 : 460 // the panel plus room for its shadow
     color: "transparent"
     focusable: true
     mask: Region { item: card }
@@ -40,7 +40,7 @@ PanelWindow {
 
         x: window.notes ? (parent.width - width) / 2 : parent.width - width - 6
         y: shown ? 6 : -2
-        width: window.notes ? 420 : 380
+        width: window.notes ? 730 : 380
         height: page.implicitHeight + 20
         radius: 22
         color: Theme.glassPanel
@@ -60,7 +60,7 @@ PanelWindow {
             y: 10
             width: card.width - 20
             focus: true
-            source: ({ home: "HomePage.qml", wifi: "WifiPage.qml", bluetooth: "BluetoothPage.qml", notifications: "NotesPage.qml" })[Control.page]
+            source: ({ home: "HomePage.qml", wifi: "WifiPage.qml", bluetooth: "BluetoothPage.qml", notifications: "DayPage.qml" })[Control.page]
             onLoaded: enter.restart()
             Keys.onEscapePressed: {
                 if (page.item?.opened)

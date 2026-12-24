@@ -11,6 +11,11 @@ Singleton {
         return english ? en : thai;
     }
 
+    // Qt's short Thai day names are not the ones on Thai calendars.
+    function day(date: date): string {
+        return english ? Qt.locale("en_GB").toString(date, "ddd") : ["อา.", "จ.", "อ.", "พ.", "พฤ.", "ศ.", "ส."][date.getDay()];
+    }
+
     IpcHandler {
         target: "lang"
         function set(code: string): string {

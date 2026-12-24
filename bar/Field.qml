@@ -25,6 +25,9 @@ Rectangle {
         font.pixelSize: 18
     }
 
+    // The text line is thinner than the box; a click anywhere in the box should start typing.
+    MouseArea { anchors.fill: parent; cursorShape: Qt.IBeamCursor; onClicked: input.forceActiveFocus() }
+
     TextInput {
         id: input
         anchors { left: mark.visible ? mark.right : parent.left; leftMargin: mark.visible ? 10 : 12; right: tools.left; rightMargin: 8; verticalCenter: parent.verticalCenter }

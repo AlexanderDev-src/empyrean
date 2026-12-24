@@ -46,6 +46,11 @@ ShellRoot {
     }
 
     LazyLoader {
+        active: Agenda.alive
+        CalendarWindow {}
+    }
+
+    LazyLoader {
         active: Osd.alive
         OsdWindow {}
     }

@@ -47,21 +47,27 @@ PanelWindow {
 
     Press {
         anchors.centerIn: parent
-        width: time.implicitWidth + 24
+        width: middle.implicitWidth + 24
         height: 30
         radius: 15
         rest: Control.open && Control.page === "notifications" && Control.bar === bar ? Theme.fill3 : "transparent"
-        label: time.text + ", " + Lang.t("เปิดการแจ้งเตือน", "open notifications")
+        label: time.text + (Weather.ready ? ", " + Weather.degrees + " " + Weather.now.text : "") + ", " + Lang.t("เปิดปฏิทินและการแจ้งเตือน", "open calendar and notifications")
         onClicked: Control.toggle("notifications", bar)
 
-        Label {
-            id: time
+        Row {
+            id: middle
             anchors.centerIn: parent
-            // Qt's short Thai day names are not the ones on Thai calendars
-            readonly property var thaiDays: ["อา.", "จ.", "อ.", "พ.", "พฤ.", "ศ.", "ส."]
-            text: Lang.t(thaiDays[clock.date.getDay()], Qt.locale("en_GB").toString(clock.date, "ddd"))
-                + Qt.locale(Lang.t("th_TH", "en_GB")).toString(clock.date, " d MMM\u2002")
-                + (Config.get("bar.clock") === "12" ? clock.date.toLocaleTimeString(Qt.locale("en_US"), "h:mm AP") : Qt.formatTime(clock.date, "HH:mm"))
+            spacing: 6
+            Label {
+                id: time
+                anchors.verticalCenter: parent.verticalCenter
+                text: Lang.day(clock.date)
+                    + Qt.locale(Lang.t("th_TH", "en_GB")).toString(clock.date, " d MMM\u2002")
+                    + (Config.get("bar.clock") === "12" ? clock.date.toLocaleTimeString(Qt.locale("en_US"), "h:mm AP") : Qt.formatTime(clock.date, "HH:mm"))
+            }
+            Item { visible: Weather.ready; width: 2; height: 1 }
+            Icon { visible: Weather.ready; anchors.verticalCenter: parent.verticalCenter; name: Weather.now?.icon ?? ""; font.pixelSize: 18 }
+            Label { visible: Weather.ready; anchors.verticalCenter: parent.verticalCenter; text: Weather.degrees }
         }
     }
 
