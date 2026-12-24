@@ -54,4 +54,6 @@ ShellRoot {
         active: Settings.open
         SettingsWindow {}
     }
+
+    Idle {}
 }

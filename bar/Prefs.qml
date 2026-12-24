@@ -38,9 +38,17 @@ Singleton {
                     choice("night.mode", ["แสงกลางคืน", "Night light"], "off", [["off", ["ปิด", "Off"]], ["night", ["กลางคืน", "At night"]], ["always", ["ตลอด", "Always"]]], { hint: ["กลางคืนคือ 19:00 ถึง 6:00", "Night is 19:00 to 6:00"] }),
                     slider("night.temp", ["ความอุ่นของแสง", "Warmth"], 35, 10, 80, percent) ] } ] },
 
-            { id: "language", icon: "globe", label: ["ภาษา", "Language"], line: true, groups: [
+            { id: "language", icon: "globe", label: ["ภาษา", "Language"], groups: [
                 { title: null, items: [
                     choice("ui.language", ["ภาษาของหน้าจอ", "Interface language"], "th", [["th", ["ไทย", "ไทย"]], ["en", ["English", "English"]]]) ] } ] },
+
+            { id: "power", icon: "battery-high", label: ["พลังงานและล็อก", "Power and lock"], line: true, groups: [
+                { title: ["เมื่อไม่ได้ใช้เครื่อง", "When nobody is using it"], items: [
+                    toggle("idle.on", ["ล็อกและพักเครื่องเอง", "Lock and sleep by itself"], true, { hint: ["ไม่ทำงานตอนเล่นวิดีโอ", "Not while a video plays"] }),
+                    slider("idle.lock", ["ล็อก", "Lock after"], 8, 1, 60, minutes),
+                    slider("idle.sleep", ["พักเครื่อง", "Sleep after"], 20, 5, 120, minutes) ] },
+                { title: ["ตอนนี้", "Now"], items: [
+                    button("lock.now", ["หน้าล็อก", "Lock screen"], ["ล็อกเลย", "Lock now"], () => Quickshell.execDetached([Quickshell.shellPath("../power.sh"), "lock"])) ] } ] },
 
             { id: "wallpaper", icon: "image", label: ["วอลเปเปอร์และสี", "Wallpaper and colors"], groups: [
                 { title: null, items: [
@@ -99,6 +107,7 @@ Singleton {
     function choice(key, label, def, options, more) { return Object.assign({ type: "choice", key, label, def, options }, more); }
     function button(key, label, action, run, more) { return Object.assign({ type: "button", key, label, action, run }, more); }
     function percent(v) { return v + "%"; }
+    function minutes(v) { return Lang.t(v + " นาที", v + " min"); }
     function hyprmod() { Quickshell.execDetached([Quickshell.shellPath("../hyprmod.sh")]); }
     function text(pair) { return pair ? Lang.t(pair[0], pair[1]) : ""; }
 

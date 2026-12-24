@@ -32,6 +32,8 @@ hl.config({
     background_color = "rgb(050c13)",
     -- Otherwise Settings first opens on the workspace the shell was started from, not the current one.
     initial_workspace_tracking = 0,
+    -- If the lock screen crashes the session stays locked; this lets power.sh start a new one.
+    allow_session_lock_restore = true,
   },
 })
 

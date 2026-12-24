@@ -11,10 +11,9 @@ Column {
     property bool powerOpen: false
     spacing: 12
 
-    // In the lab these would hit the real computer, so there they only say what they would do.
-    function run(command) {
+    function run(what) {
         Control.open = false;
-        Quickshell.execDetached(Quickshell.env("RICE_LAB") ? ["notify-send", "rice-lab", command.join(" ")] : command);
+        Quickshell.execDetached([Quickshell.shellPath("../power.sh"), what]);
     }
 
     function span(seconds) {
@@ -166,10 +165,10 @@ Column {
 
         Repeater {
             model: [
-                { icon: "lock", th: "ล็อก", en: "Lock", command: ["loginctl", "lock-session"] },
-                { icon: "moon", th: "พักเครื่อง", en: "Sleep", command: ["systemctl", "suspend"] },
-                { icon: "sign-out", th: "ออกจากระบบ", en: "Log out", command: ["hyprctl", "dispatch", "hl.dsp.exit()"] },
-                { icon: "arrow-clockwise", th: "รีสตาร์ต", en: "Restart", command: ["systemctl", "reboot"] }
+                { icon: "lock", th: "ล็อก", en: "Lock", what: "lock" },
+                { icon: "moon", th: "พักเครื่อง", en: "Sleep", what: "sleep" },
+                { icon: "sign-out", th: "ออกจากระบบ", en: "Log out", what: "logout" },
+                { icon: "arrow-clockwise", th: "รีสตาร์ต", en: "Restart", what: "restart" }
             ]
             Press {
                 id: action
@@ -177,7 +176,7 @@ Column {
                 width: 176
                 height: 44
                 label: Lang.t(modelData.th, modelData.en)
-                onClicked: root.run(modelData.command)
+                onClicked: root.run(modelData.what)
                 Row {
                     anchors { left: parent.left; leftMargin: 14; verticalCenter: parent.verticalCenter }
                     spacing: 10
@@ -193,6 +192,6 @@ Column {
         height: 44
         icon: "power"
         label: Lang.t("กดค้างเพื่อปิดเครื่อง", "Hold to shut down")
-        onHeld: root.run(["systemctl", "poweroff"])
+        onHeld: root.run("off")
     }
 }
