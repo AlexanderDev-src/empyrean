@@ -35,8 +35,8 @@ Column {
         BigTile {
             label: "Wi-Fi"
             icon: Net.enabled ? "wifi-high" : "wifi-slash"
-            detail: !Net.enabled ? Lang.t("ปิดอยู่", "Off") : Net.joining ? Lang.t("กำลังเชื่อมต่อ", "Connecting") : Net.active?.name ?? Lang.t("ยังไม่ได้ต่อ", "Not connected")
-            lit: Net.enabled
+            detail: !Net.wifi ? Lang.t("ไม่มีในเครื่องนี้", "Not available") : !Net.enabled ? Lang.t("ปิดอยู่", "Off") : Net.joining ? Lang.t("กำลังเชื่อมต่อ", "Connecting") : Net.active?.name ?? Lang.t("ยังไม่ได้ต่อ", "Not connected")
+            lit: Net.wifi !== null && Net.enabled
             enabled: Net.wifi !== null
             openLabel: Lang.t("ดูรายการ Wi-Fi", "Show Wi-Fi networks")
             onClicked: Net.setEnabled(!Net.enabled)
@@ -45,7 +45,7 @@ Column {
         BigTile {
             label: Lang.t("บลูทูธ", "Bluetooth")
             icon: Bt.enabled ? "bluetooth" : "bluetooth-slash"
-            detail: !Bt.enabled ? Lang.t("ปิดอยู่", "Off") : Bt.connected.length > 1 ? Lang.t("ต่ออยู่ " + Bt.connected.length + " ชิ้น", Bt.connected.length + " connected") : Bt.connected[0]?.name ?? Lang.t("เปิดอยู่", "On")
+            detail: !Bt.adapter ? Lang.t("ไม่มีในเครื่องนี้", "Not available") : !Bt.enabled ? Lang.t("ปิดอยู่", "Off") : Bt.connected.length > 1 ? Lang.t("ต่ออยู่ " + Bt.connected.length + " ชิ้น", Bt.connected.length + " connected") : Bt.connected[0]?.name ?? Lang.t("เปิดอยู่", "On")
             lit: Bt.enabled
             enabled: Bt.adapter !== null
             openLabel: Lang.t("ดูรายการบลูทูธ", "Show Bluetooth devices")
