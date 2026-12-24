@@ -5,7 +5,6 @@ Item {
     required property var item
     property bool showPage: false
     readonly property var value: item.get ? item.get() : item.type === "button" ? undefined : Config.get(item.key)
-    readonly property bool changed: !item.get && item.type !== "button" && item.key in Config.values
     readonly property string name: Prefs.text(item.label)
     readonly property string hint: [showPage && item.page ? Prefs.text(item.page.label) : "", Prefs.text(item.hint), item.describe ? item.describe(value) : ""].filter(t => t).join(": ")
     height: 56
@@ -28,17 +27,6 @@ Item {
         anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
         spacing: 12
 
-        IconButton {
-            visible: root.changed
-            anchors.verticalCenter: parent.verticalCenter
-            width: 32
-            height: 32
-            radius: Theme.round(6)
-            rest: "transparent"
-            icon: "arrow-counter-clockwise"
-            label: Lang.t("คืนค่าเดิมของ ", "Reset ") + root.name
-            onClicked: Config.set(root.item.key, root.item.def)
-        }
         Loader {
             anchors.verticalCenter: parent.verticalCenter
             sourceComponent: ({ switch: switchControl, slider: sliderControl, choice: choiceControl, place: placeControl, button: buttonControl })[root.item.type]

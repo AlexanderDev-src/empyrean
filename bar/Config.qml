@@ -12,12 +12,12 @@ Singleton {
 
     function get(key) {
         const item = Prefs.byKey[key];
-        return key in values ? Prefs.clean(item, values[key]) : item.def;
+        return key in values ? Prefs.clean(item, values[key]) : Prefs.def(item);
     }
 
     function set(key, value) {
         const next = Object.assign({}, values);
-        if (value === Prefs.byKey[key].def)
+        if (value === Prefs.def(Prefs.byKey[key]))
             delete next[key];
         else
             next[key] = value;

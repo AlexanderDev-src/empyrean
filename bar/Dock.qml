@@ -7,13 +7,13 @@ import Quickshell.Wayland
 // The window never changes size: only what is drawn in it moves. "mask" lets clicks through elsewhere.
 PanelWindow {
     id: window
-    readonly property int gap: 8
+    readonly property int gap: Config.get("dock.gap")
     // Smaller when there are too many apps for the screen, counting the room that growing takes.
     readonly property int size: {
         const icons = cells.filter(c => c !== "|").length;
         return Math.min(Config.get("dock.size"), Math.floor((width - 48 - icons * gap) / (icons + 2.6 * (Config.get("dock.zoom") / 100 - 1))));
     }
-    readonly property int edge: Config.get("frame.gapsOut")
+    readonly property int edge: Config.get("dock.edge")
     readonly property bool autohide: Config.get("dock.autohide")
     readonly property var cells: Docked.cells
     readonly property HyprlandMonitor monitor: Hyprland.monitorFor(screen)
@@ -109,7 +109,7 @@ PanelWindow {
             radius: pill.radius
             offset: Qt.vector2d(0, 10)
             blur: 32
-            color: Theme.shadow
+            color: Config.get("dock.opacity") < 52 ? "transparent" : Theme.shadow // see look.lua
         }
         Rectangle {
             id: pill
@@ -118,7 +118,7 @@ PanelWindow {
             width: window.row.width + 12
             height: window.size + 22
             radius: Theme.round(22)
-            color: Theme.glassPanel
+            color: Theme.glassDock
             border { width: 1; color: Theme.line }
             Accessible.role: Accessible.ToolBar
             Accessible.name: "Dock"
@@ -219,7 +219,7 @@ PanelWindow {
         Rectangle {
             anchors.fill: parent
             radius: Theme.round(14)
-            color: Qt.alpha(Theme.ink, 0.96) // popups get no blur
+            color: Theme.glassPanel
             border { width: 1; color: Theme.line }
             Accessible.role: Accessible.PopupMenu
             Accessible.name: menu.app ? Docked.name(menu.app) : ""

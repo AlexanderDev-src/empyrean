@@ -1,6 +1,7 @@
 pragma Singleton
 import QtQuick
 import Quickshell
+import Quickshell.Hyprland
 import Quickshell.Wayland
 
 // What is in the Dock, and where each icon goes while the pointer is over it.
@@ -34,9 +35,17 @@ Singleton {
     function press(id) {
         const list = windows[id] ?? [];
         if (list.length > 0)
-            list[(list.findIndex(w => w.activated) + 1) % list.length].activate();
+            bring(list[(list.findIndex(w => w.activated) + 1) % list.length]);
         else if (entry(id))
             Apps.run(entry(id));
+    }
+
+    // A minimized window waits on a special workspace. It comes back to the one in use.
+    function bring(window) {
+        const known = Hyprland.toplevels.values.find(t => t.wayland === window);
+        if (known?.workspace?.name === "special:minimized")
+            Hyprland.dispatch('hl.dsp.window.move({ window = "address:0x' + known.address + '", workspace = "' + Hyprland.focusedMonitor.activeWorkspace.id + '" })');
+        window.activate();
     }
 
     function pin(id, on) {

@@ -14,6 +14,12 @@ start() {
   pgrep -x hyprpolkitagent > /dev/null || /usr/lib/hyprpolkitagent/hyprpolkitagent > /dev/null 2>&1 &
   # Keeps what is copied, in the history serpantinum has too.
   pgrep -f '^serpantinum-core watch clipboard' > /dev/null || serpantinum-core watch clipboard > /dev/null 2>&1 &
+  # Title bars. It refuses by itself when it was built for another Hyprland, see session/plugin.sh.
+  bars=${XDG_DATA_HOME:-$HOME/.local/share}/empyrean/hyprbars.so
+  if [ -f "$bars" ] && ! hyprctl plugin list | grep -q hyprbars; then
+    hyprctl plugin load "$bars" > /dev/null
+    [ -n "$EMPYREAN_TRY" ] && "$root/session/try.sh" look
+  fi
   # Not the KDE theme from env.lua: its icon loader makes icons disappear after a restart.
   QT_QPA_PLATFORMTHEME=qt6ct exec qs -p "$shell"
 }

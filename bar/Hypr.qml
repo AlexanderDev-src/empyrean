@@ -17,9 +17,9 @@ Singleton {
     readonly property var screens: Object.assign({}, Config.get("display.monitors"), trial)
 
     readonly property string text: {
-        const set = { monitors: screens };
+        const set = { monitors: screens, "color.ink": Theme.colors.ink };
         for (const item of Prefs.items)
-            if (item.page.hypr)
+            if (item.hypr || item.page.hypr)
                 set[item.key] = Config.get(item.key);
         return "-- Written by Settings. Changes made here are lost.\nreturn " + lua(set) + "\n";
     }

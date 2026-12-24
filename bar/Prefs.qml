@@ -71,7 +71,9 @@ Singleton {
                 { title: ["ตอนนี้", "Now"], items: [
                     button("lock.now", ["หน้าล็อก", "Lock screen"], ["ล็อกเลย", "Lock now"], () => Quickshell.execDetached([Quickshell.shellPath("../power.sh"), "lock"])) ] } ] },
 
-            { id: "wallpaper", icon: "image", label: ["วอลเปเปอร์และสี", "Wallpaper and colors"], groups: [
+            { id: "wallpaper", icon: "image", label: ["วอลเปเปอร์และธีม", "Wallpaper and theme"], groups: [
+                { title: ["ธีม", "Theme"], items: [
+                    choice("theme.style", ["ผิวของทุกอย่าง", "Surface of everything"], "solid", [["solid", ["เรียบ", "Flat"]], ["glass", ["Liquid glass", "Liquid glass"]]], { hypr: true, hint: ["ความโค้ง ความทึบ และ blur ที่ยังไม่ได้แก้เองจะเปลี่ยนตาม", "Corners, opacity and blur you have not set yourself follow it"] }) ] },
                 { title: null, items: [
                     button("theme.image", ["ภาพหรือวิดีโอ", "Picture or video"], ["เลือก", "Choose"], () => Quickshell.execDetached([Quickshell.shellPath("../menu.sh"), "wallpaper"])),
                     choice("theme.colors", ["สี", "Colors"], "", [["design", ["ของธีม", "Empyrean"]], ["image", ["ตามภาพ", "From picture"]]], { get: () => Theme.fromImage ? "image" : "design", set: v => v === "image" ? Theme.useImage(Theme.wallpaper) : Theme.useDesignColors(), hint: ["สีเตือนไม่เปลี่ยนตามภาพ", "Warning colors never follow the picture"] }) ] } ] },
@@ -80,7 +82,9 @@ Singleton {
                 { title: ["กรอบ", "Frame"], items: [
                     slider("frame.gapsIn", ["ช่องว่างระหว่างหน้าต่าง", "Gap between windows"], 4, 0, 16, pixels),
                     slider("frame.gapsOut", ["ช่องว่างขอบจอ", "Gap at the screen edge"], 6, 0, 24, pixels),
-                    slider("frame.rounding", ["ความโค้งมุม", "Corner rounding"], 0, 0, 28, pixels, { hint: ["ทั้งหน้าต่าง Bar, Dock และเมนู", "Windows, bar, Dock and menus alike"] }) ] },
+                    slider("frame.rounding", ["ความโค้งมุม", "Corner rounding"], () => glass ? 18 : 0, 0, 28, pixels, { hint: ["ทั้งหน้าต่าง Bar, Dock และเมนู", "Windows, bar, Dock and menus alike"] }) ] },
+                { title: ["แถบหัวหน้าต่าง", "Title bar"], items: [
+                    toggle("frame.buttons", ["ปุ่มปิด ย่อ ขยาย", "Close, minimize and zoom buttons"], true, { hint: ["อันที่ย่ออยู่เรียกกลับได้จาก Dock", "The Dock brings back a minimized window"] }) ] },
                 { title: ["ความลึก", "Depth"], items: [
                     slider("frame.blur", ["Blur", "Blur"], 8, 0, 16, v => v || Lang.t("ปิด", "Off")),
                     toggle("frame.shadow", ["เงา", "Shadow"], true),
@@ -91,10 +95,11 @@ Singleton {
             { id: "bar", icon: "align-top", label: ["Bar", "Bar"], groups: [
                 { title: ["หน้าตา", "Look"], items: [
                     slider("bar.height", ["ความสูง Bar", "Bar height"], 42, 32, 56, pixels),
-                    slider("bar.opacity", ["ความทึบ Bar", "Bar opacity"], 58, 52, 100, percent), // at 50 and under the blur stops
+                    slider("bar.opacity", ["ความทึบ Bar", "Bar opacity"], () => glass ? 24 : 58, 0, 100, percent),
                     choice("bar.clock", ["รูปแบบเวลา", "Clock"], "24", [["24", ["24 ชม.", "24 h"]], ["12", ["12 ชม.", "12 h"]]]) ] },
                 { title: ["สิ่งที่แสดง", "What it shows"], items: [
                     slider("bar.workspaces", ["จำนวนเวิร์กสเปซ", "Workspaces"], 6, 1, 10, v => "" + v),
+                    slider("bar.tray", ["ไอคอนแอปเบื้องหลัง", "Background app icons"], 3, 0, 10, v => "" + v, { hint: ["ที่เกินจะอยู่หลังลูกศร", "The rest are behind the arrow"] }),
                     toggle("bar.title", ["ชื่อหน้าต่างที่ใช้อยู่", "Title of the current window"], true),
                     toggle("bar.percent", ["ตัวเลขแบต", "Battery number"], true),
                     toggle("bar.secondFull", ["แสดงครบบนจอที่สอง", "Show everything on the second screen"], false, { hint: ["ปกติจอที่สองมีแค่ workspace กับเวลา", "Normally it has only workspaces and the time"] }) ] } ] },
@@ -110,6 +115,9 @@ Singleton {
                     toggle("dock.enabled", ["แสดง Dock", "Show the Dock"], true),
                     toggle("dock.autohide", ["ซ่อนเมื่อหน้าต่างบัง", "Hide when a window covers it"], true, { hint: ["ชี้ขอบล่างของจอเพื่อเรียกออกมา", "Point at the bottom edge to bring it back"] }),
                     slider("dock.size", ["ขนาดไอคอน", "Icon size"], 48, 32, 72, pixels),
+                    slider("dock.opacity", ["ความทึบ", "Opacity"], () => glass ? 16 : 82, 0, 100, percent, { hypr: true, hint: ["0% คือใสสนิท ไม่มี blur", "0% is fully clear, without blur"] }),
+                    slider("dock.gap", ["ระยะระหว่างไอคอน", "Space between icons"], 8, 0, 28, pixels),
+                    slider("dock.edge", ["ระยะจากขอบจอ", "Distance from the screen edge"], () => Config.get("frame.gapsOut"), 0, 40, pixels),
                     slider("dock.zoom", ["ขยายเมื่อชี้", "Grow when pointed at"], 160, 100, 200, percent),
                     { type: "apps", key: "dock.apps", label: ["แอปที่ปักไว้", "Pinned apps"], def: usualApps, hint: ["คลิกขวาที่ไอคอนใน Dock เพื่อปักหรือเอาออก", "Right-click an icon in the Dock to pin or unpin it"] } ] } ] },
 
@@ -159,14 +167,18 @@ Singleton {
         }));
     }
 
+    // A default can depend on the style: untouched settings change with it, chosen ones stay.
+    function def(item) { return typeof item.def === "function" ? item.def() : item.def; }
+    readonly property bool glass: Config.get("theme.style") === "glass"
+
     // settings.json can be edited by hand, so a stored value is checked before it is used.
     function clean(item, value) {
         if (item.type === "switch")
-            return typeof value === "boolean" ? value : item.def;
+            return typeof value === "boolean" ? value : def(item);
         if (item.type === "place")
-            return value && typeof value.name === "string" && Math.abs(value.lat) <= 90 && Math.abs(value.lon) <= 180 ? value : item.def;
+            return value && typeof value.name === "string" && Math.abs(value.lat) <= 90 && Math.abs(value.lon) <= 180 ? value : def(item);
         if (item.type === "apps")
-            return Array.isArray(value) ? value.filter(id => typeof id === "string") : item.def;
+            return Array.isArray(value) ? value.filter(id => typeof id === "string") : def(item);
         if (item.type === "monitors") {
             const good = {};
             for (const name in value)
@@ -175,8 +187,8 @@ Singleton {
             return good;
         }
         if (item.type === "slider")
-            return typeof value === "number" && isFinite(value) ? Math.max(item.min, Math.min(item.max, Math.round(value))) : item.def;
-        return item.options.some(o => o[0] === value) ? value : item.def;
+            return typeof value === "number" && isFinite(value) ? Math.max(item.min, Math.min(item.max, Math.round(value))) : def(item);
+        return item.options.some(o => o[0] === value) ? value : def(item);
     }
 
     function search(text) {

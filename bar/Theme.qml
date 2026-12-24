@@ -14,7 +14,7 @@ Singleton {
     readonly property string wallpaper: colors.wallpaper.startsWith("/") ? colors.wallpaper : own
     property color ink: colors.ink
     property color light: colors.light
-    property color muted: colors.muted
+    property color muted: Prefs.glass ? Qt.tint(colors.muted, Qt.alpha(colors.light, 0.45)) : colors.muted // the ground is less even there
     property color dawn: colors.dawn
     property color dawnText: colors.dawnText
     // New colors arrive while the new wallpaper spreads over the screen.
@@ -28,13 +28,14 @@ Singleton {
     Behavior on dawnText { enabled: ready; Fade {} }
 
     readonly property color glassBar: Qt.alpha(ink, Config.get("bar.opacity") / 100)
-    readonly property color glassPanel: Qt.alpha(ink, 0.82)
+    readonly property color glassPanel: Qt.alpha(ink, Prefs.glass ? 0.44 : 0.82)
+    readonly property color glassDock: Qt.alpha(ink, Config.get("dock.opacity") / 100)
     readonly property color fill1: Qt.alpha(light, 0.08)
     readonly property color fill2: Qt.alpha(light, 0.14)
     readonly property color fill3: Qt.alpha(light, 0.22)
     readonly property color scrim: Qt.rgba(0.02, 0.047, 0.075, 0.44)
     readonly property color rim: Qt.alpha(light, 0.10) // between rows
-    readonly property color line: Qt.alpha(light, 0.28) // around panels
+    readonly property color line: Qt.alpha(light, Prefs.glass ? 0.36 : 0.28) // around panels
 
     // One setting makes every corner rounder, windows and shell alike; at 0 all are square.
     // "r" is the radius when that setting is 14.
@@ -45,7 +46,8 @@ Singleton {
     readonly property color ok: "#7FD8C4"
     readonly property color alert: "#FF949E"
     readonly property color alertText: "#2A070C"
-    readonly property color shadow: Qt.rgba(0.02, 0.047, 0.075, 0.34) // stays under 0.5, so blur skips it
+    // Stays under 0.5, so blur skips it. Glass is blurred at any opacity, so it has none.
+    readonly property color shadow: Prefs.glass ? "transparent" : Qt.rgba(0.02, 0.047, 0.075, 0.34)
 
     readonly property var easeOpen: [0.16, 1, 0.3, 1, 1, 1]
     readonly property var easeClose: [0.4, 0, 1, 1, 1, 1]

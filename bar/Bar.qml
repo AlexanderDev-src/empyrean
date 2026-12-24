@@ -78,6 +78,8 @@ PanelWindow {
         visible: bar.full
         spacing: 4
 
+        Loader { anchors.verticalCenter: parent.verticalCenter; active: bar.full; sourceComponent: Tray {} }
+
         Press {
             visible: Notes.unread > 0
             width: bell.implicitWidth + 24
