@@ -7,7 +7,8 @@ case $bus in
   *) echo "Not the lab bus, refusing to touch it: $bus" >&2; exit 1 ;;
 esac
 rm -f "$bus"
-dbus-daemon --session --nofork --nopidfile --address="unix:path=$bus" &
+# pdeathsig: the bus must not outlive this script, however it ends
+setpriv --pdeathsig TERM dbus-daemon --session --nofork --nopidfile --address="unix:path=$bus" &
 daemon=$!
 while [ ! -S "$bus" ] && kill -0 "$daemon"; do sleep 0.05; done
 qs -p "$(dirname "$(readlink -f "$0")")/bar/shell.qml"
