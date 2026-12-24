@@ -1,0 +1,15 @@
+#!/bin/sh
+# Starts the shell on the lab's own session bus, so notifications sent in the lab
+# land in the lab and the real desktop keeps its own. hyprland.lua sets the address.
+bus=${DBUS_SESSION_BUS_ADDRESS#unix:path=}
+case $bus in
+  */rice-lab-bus) ;;
+  *) echo "Not the lab bus, refusing to touch it: $bus" >&2; exit 1 ;;
+esac
+rm -f "$bus"
+dbus-daemon --session --nofork --nopidfile --address="unix:path=$bus" &
+daemon=$!
+while [ ! -S "$bus" ] && kill -0 "$daemon"; do sleep 0.05; done
+qs -p "$(dirname "$(readlink -f "$0")")/bar/shell.qml"
+kill "$daemon"
+rm -f "$bus"

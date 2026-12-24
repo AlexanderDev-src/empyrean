@@ -1,0 +1,6 @@
+[config]
+reload_apps = false
+
+[templates.empyrean]
+input_path = "./colors.json.template"
+output_path = "../colors.json"

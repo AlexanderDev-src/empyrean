@@ -1,0 +1,35 @@
+import QtQuick
+import Quickshell.Networking
+Item {
+    property int i: 0
+    property int bad: 0
+    function is(what, got, want) { const ok = JSON.stringify(got) === JSON.stringify(want); if (!ok) bad++; console.log((ok ? "PASS " : "FAIL ") + what + (ok ? "" : " got " + JSON.stringify(got) + " want " + JSON.stringify(want))) }
+    readonly property var n: MockNet.nets
+    readonly property var d: MockBt.devs
+    function calls() { const c = MockNet.calls; MockNet.calls = []; return c }
+    property var steps: [
+        () => {
+            const apps = ["Brave", "Zed", "Obsidian", "OBS Studio", "ไฟล์", "Visual Studio Code"].map(name => ({ id: name, name, genericName: name === "Brave" ? "Web Browser" : "", keywords: name === "Brave" ? ["internet"] : [] }));
+            const names = (text, counts) => { const r = Apps.search(apps, counts ?? {}, text); return [r.apps.map(a => a.name), r.fixed] };
+            is("start of name, then start of word", names("s")[0].slice(0, 2), ["OBS Studio", "Visual Studio Code"]);
+            is("most opened first", names("ob", { "OBS Studio": 3 })[0], ["OBS Studio", "Obsidian"]);
+            is("empty query lists all, most opened first", [names("", { "Zed": 1 })[0].length, names("", { "Zed": 1 })[0][0]], [6, "Zed"]);
+            is("Thai keys for an English name", names("ิพฟอำ"), [["Brave"], "brave"]);
+            is("English keys find the Thai app", names(Apps.swap("ไฟล์", Apps.kedmanee, Apps.qwerty)), [["ไฟล์"], "ไฟล์"]);
+            is("found by what it does", names("inter")[0], ["Brave"]);
+            is("nothing", names("qqqq"), [[], ""]);
+            is("both layouts have the same keys", Apps.kedmanee.length, Apps.qwerty.length);
+        },
+        () => { Net.join(n[2], "wrongpass") },
+        () => { is("wrong password on new network: forgotten, old one back", [calls(), Net.failed === n[2], Net.wrongPassword, Net.active?.name, n[2].known], [["Room 304.psk", "Room 304.forget", "Home.connect"], true, true, "Home", false]); Net.join(n[2], "12345678") },
+        () => { is("right password: joined, nothing undone", [calls(), Net.failed, Net.joining, Net.active?.name], [["Room 304.psk"], null, null, "Room 304"]); n[1].mode = "badsaved"; Net.join(n[1], "") },
+        () => { is("saved network fails: never forgotten", [calls(), n[1].known, Net.failed === n[1]], [["Saved.connect", "Saved.disconnect"], true, true]); n[4].mode = "hang"; Net.join(n[4], "") },
+        () => { Net.cancel(); is("cancel an open network", [calls(), Net.joining, Net.failed], [["Dorm Hotspot.connect", "Dorm Hotspot.forget"], null, null]); Net.join(n[4], "") }, null, null, null, null,
+        () => { is("no answer: gives up by itself", [Net.failed === n[4], Net.wrongPassword, Net.joining], [true, false, null]); calls(); Bt.start(d[0]) },
+        () => { is("pair then connect and trust", [calls(), d[0].connected, d[0].trusted, Bt.busy], [["Speaker.pair", "Speaker.connect"], true, true, null]); Bt.start(d[2]) },
+        () => { is("paired device connects without pairing", [calls(), d[2].connected], [["Mouse.connect"], true]); Bt.start(d[3]) },
+        () => { is("paired device that does not answer", [Bt.failed === d[3], Bt.busy], [true, null]); calls(); Bt.start(d[1]) }, null, null,
+        () => { is("pairing refused", [Bt.failed === d[1], Bt.busy, d[1].paired], [true, null, false]); console.log("DONE failures=" + bad) }
+    ]
+    Timer { interval: 400; running: true; repeat: true; onTriggered: { if (i >= steps.length) { running = false; return } const s = steps[i++]; if (s) s() } }
+}

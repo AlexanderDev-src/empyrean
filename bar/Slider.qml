@@ -1,0 +1,80 @@
+import QtQuick
+
+Rectangle {
+    id: root
+    property string label
+    property string icon
+    property real value: 0
+    property real shown: drag.pressed ? wanted : Math.max(0, Math.min(1, value))
+    property real wanted: 0
+    signal moved(real to)
+    signal iconClicked
+
+    function step(by) {
+        moved(Math.max(0, Math.min(1, value + by)));
+    }
+
+    implicitHeight: 40
+    radius: 12
+    color: Theme.fill1
+    activeFocusOnTab: true
+    Accessible.role: Accessible.Slider
+    Accessible.name: label + " " + percent.text
+    Keys.onRightPressed: step(0.05)
+    Keys.onUpPressed: step(0.05)
+    Keys.onLeftPressed: step(-0.05)
+    Keys.onDownPressed: step(-0.05)
+
+    Rectangle {
+        anchors { fill: parent; margins: -4 }
+        visible: root.activeFocus
+        radius: root.radius + 4
+        color: "transparent"
+        border { width: 2; color: Theme.dawn }
+    }
+
+    Rectangle {
+        width: 40 + (parent.width - 40) * root.shown
+        height: parent.height
+        radius: parent.radius
+        color: Theme.light
+    }
+
+    Label {
+        id: percent
+        anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
+        text: Math.round(root.shown * 100) + "%"
+        color: root.shown > 0.82 ? Theme.ink : Theme.light
+    }
+
+    MouseArea {
+        id: drag
+        anchors.fill: parent
+        cursorShape: Qt.PointingHandCursor
+        preventStealing: true
+        function at(x) {
+            root.wanted = Math.max(0, Math.min(1, (x - 20) / (width - 40)));
+            root.moved(root.wanted);
+        }
+        onPressed: event => at(event.x)
+        onPositionChanged: event => at(event.x)
+    }
+
+    WheelHandler {
+        acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+        onWheel: event => root.step(event.angleDelta.y / 120 * 0.05)
+    }
+
+    Icon {
+        anchors { left: parent.left; leftMargin: 10; verticalCenter: parent.verticalCenter }
+        name: root.icon
+        fill: true
+        color: Theme.ink
+
+        MouseArea {
+            anchors { fill: parent; margins: -10 }
+            cursorShape: Qt.PointingHandCursor
+            onClicked: root.iconClicked()
+        }
+    }
+}

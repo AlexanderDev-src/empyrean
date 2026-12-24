@@ -1,0 +1,95 @@
+import QtQuick
+import QtQuick.Effects
+import Quickshell
+import Quickshell.Services.Notifications
+import Quickshell.Wayland
+
+PanelWindow {
+    id: window
+    screen: Quickshell.screens[0]
+    WlrLayershell.namespace: "empyrean-panel"
+    WlrLayershell.layer: WlrLayer.Overlay
+    // Steps aside when the control center is open on the same corner.
+    readonly property bool aside: Control.open && Control.page !== "notifications"
+    anchors { top: true; right: true; bottom: true }
+    margins.right: aside ? 386 : 0
+    exclusiveZone: 0
+    implicitWidth: 460
+    color: "transparent"
+    mask: Region { item: list }
+
+    Column {
+        id: list
+        anchors { right: parent.right; rightMargin: 6 }
+        y: 6
+        width: 380
+        spacing: 6
+
+        add: Transition {
+            NumberAnimation { property: "opacity"; from: 0; to: 1; duration: 200; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOpen }
+        }
+        move: Transition {
+            NumberAnimation { property: "y"; duration: 320; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeMove }
+            NumberAnimation { property: "opacity"; to: 1; duration: 200 } // a move can cut "add" short
+        }
+
+        Repeater {
+            model: ScriptModel { values: Notes.popups }
+
+            Item {
+                id: popup
+                required property var modelData
+                width: 380
+                height: content.implicitHeight + 28
+
+                NumberAnimation {
+                    id: leave
+                    target: popup
+                    property: "opacity"
+                    to: 0
+                    duration: 140
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: Theme.easeClose
+                    onFinished: Notes.hidePopup(popup.modelData)
+                }
+                HoverHandler { id: hover }
+                Timer {
+                    running: !hover.hovered && popup.modelData?.urgency !== NotificationUrgency.Critical
+                    interval: 6000
+                    onTriggered: leave.start()
+                }
+
+                RectangularShadow {
+                    anchors.fill: card
+                    radius: card.radius
+                    offset: Qt.vector2d(0, 18)
+                    blur: 48
+                    color: Theme.shadow
+                }
+                Rectangle {
+                    id: card
+                    anchors.fill: parent
+                    radius: 22
+                    color: Theme.glassPanel
+                    border { width: 1; color: Theme.rim }
+                    Accessible.role: Accessible.Notification
+                    Accessible.name: content.app + ", " + (popup.modelData?.summary ?? "") + ", " + (popup.modelData?.body ?? "")
+
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: if (!Notes.open(popup.modelData)) leave.start()
+                    }
+                    NoteCard {
+                        id: content
+                        x: 14
+                        y: 14
+                        width: parent.width - 28
+                        note: popup.modelData
+                        time: Lang.t("ตอนนี้", "Now")
+                        buttons: true
+                    }
+                }
+            }
+        }
+    }
+}

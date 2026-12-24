@@ -1,0 +1,76 @@
+pragma Singleton
+import QtQuick
+import Quickshell
+import Quickshell.Services.Notifications
+
+Singleton {
+    id: root
+    property var times: ({}) // id -> arrival, in ms
+    property var popups: []  // newest first
+    property double seenAt: 0
+    readonly property var all: server.trackedNotifications.values.slice().sort((a, b) => times[b.id] - times[a.id])
+    readonly property int unread: all.filter(n => times[n.id] > seenAt).length
+
+    function appName(note) {
+        const name = note?.appName ?? "";
+        return name && name !== "notify-send" ? name : Lang.t("ระบบ", "System");
+    }
+
+    function markSeen() {
+        seenAt = Date.now();
+        popups = [];
+    }
+
+    // Takes the popup away. The notification stays in the list, unless it asked not to.
+    function hidePopup(note) {
+        popups = popups.filter(n => n !== note);
+        if (note?.transient)
+            note.expire();
+    }
+
+    // Returns false when there was nothing to open.
+    function open(note) {
+        const action = note?.actions.find(a => a.identifier === "default");
+        action?.invoke();
+        return !!action;
+    }
+
+    function clear() {
+        for (const note of all)
+            note.dismiss();
+    }
+
+    function toggleDnd() {
+        Config.dnd = !Config.dnd;
+        Config.save();
+        if (Config.dnd)
+            popups = popups.filter(n => n.urgency === NotificationUrgency.Critical);
+    }
+
+    NotificationServer {
+        id: server
+        keepOnReload: true
+        actionsSupported: true
+        imageSupported: true
+        persistenceSupported: true
+
+        onNotification: note => {
+            root.times[note.id] = Date.now();
+            const reading = Control.open && Control.page === "notifications";
+            const quiet = reading || note.lastGeneration || (Config.dnd && note.urgency !== NotificationUrgency.Critical);
+            if (quiet && note.transient)
+                return; // untracked, so it is dropped
+            note.tracked = true;
+            note.closed.connect(() => {
+                delete root.times[note.id];
+                root.popups = root.popups.filter(n => n !== note);
+            });
+            if (reading)
+                root.seenAt = Date.now();
+            if (!quiet)
+                root.popups = [note, ...root.popups.filter(n => n !== note)].slice(0, 3);
+            if (root.all.length > 100)
+                root.all[root.all.length - 1].dismiss();
+        }
+    }
+}
