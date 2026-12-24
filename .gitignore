@@ -1,8 +1,8 @@
 # written while running
-/home/
 /settings*.json
 /colors.json
 /kitty-colors.conf
 /launches.json
 /reminded.json
+/hyprland-settings.lua
 /calendar/node_modules/

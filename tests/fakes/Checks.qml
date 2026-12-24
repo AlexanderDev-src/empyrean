@@ -39,6 +39,40 @@ Item {
             is("reminders: once, and again when the deadline moves", [names(1, at(24, 10), { [Agenda.key(list[2])]: 1 }), Agenda.key(list[2]) === Agenda.key(task("tomorrow", 25, 14))], [["today"], false]);
             is("reminders: every month's grid reaches 5 days past its end", [...Array(48).keys()].every(m => Agenda.grid(2026 * 12 + m)[41] >= Agenda.addDays(Agenda.monthDate(2026 * 12 + m + 1).getTime(), 4)), true);
         },
+        () => {
+            const widths = [56, 56, 56, 56, 17, 56, 56], grows = widths.map(w => w > 17);
+            const total = widths.reduce((sum, w) => sum + w, 0);
+            const row = (at, zoom) => Docked.layout(widths, grows, at, zoom, 8);
+            is("dock: nothing moves without zoom", [row(100, 1).start, row(100, 1).width, row(100, 1).cells.map(c => c.x)], [0, total, [0, 56, 112, 168, 224, 241, 297]]);
+            const at = row(140, 1.6); // the middle of the third
+            is("dock: full size under the pointer, less further away", [at.hot, at.cells[2].scale, at.cells[1].scale === at.cells[3].scale, at.cells[1].scale > at.cells[0].scale, at.cells[0].scale > 1, at.cells[4].scale], [2, 1.6, true, true, true, 1]);
+            let off = 0, jump = 0, overlap = 0, before = row(0, 2);
+            for (let x = 0; x <= total; x++) {
+                const now = row(x, 2), hot = now.cells[now.hot];
+                off += x < hot.x - 0.01 || x > hot.x + hot.width + 0.01 ? 1 : 0;
+                now.cells.forEach((c, i) => { jump = Math.max(jump, Math.abs(c.x - before.cells[i].x)); overlap += i > 0 && Math.abs(now.cells[i - 1].x + now.cells[i - 1].width - c.x) > 0.01 ? 1 : 0; });
+                before = now;
+            }
+            is("dock: the pointer stays on its icon, nothing jumps or overlaps", [off, jump < 3, overlap], [0, true, 0]);
+            is("dock: stays in place when apps leave a resting row", [row(900, 1).start, row(900, 1.6).start + row(900, 1.6).width], [0, total]);
+            is("dock: pin and unpin", [Docked.pin("x", true), Config.get("dock.apps").slice(-1), Docked.pin("x", false), Config.get("dock.apps").includes("x"), Config.set("dock.apps", Prefs.usualApps)], [undefined, ["x"], undefined, false, undefined]);
+        },
+        () => {
+            const info = { width: 1920, height: 1080, refreshRate: 60.003, scale: 1, availableModes: ["1920x1080@144.00Hz", "1920x1080@143.98Hz", "1920x1080@60.00Hz", "1280x720@60.00Hz", "odd"] };
+            const can = Hypr.choices(info);
+            is("screen modes on offer", [can.size, can.hz, can.sizes.map(s => s.best), can.rates, can.scales], ["1920x1080", "60.00", ["1920x1080@144.00", "1280x720@60.00"], ["144.00", "60.00"], [1, 1.25, 1.5, 2]]);
+            is("a mode Hyprland does not list", [Hypr.choices(Object.assign({}, info, { availableModes: [] })).rates, Hypr.choices({ width: 1, height: 1 }).sizes], [[], []]);
+            Hypr.tryScreen("TEST-1", info, { mode: "1920x1080@144.00" });
+            is("a tried mode is used but not saved", [Hypr.text.includes('["mode"] = "1920x1080@144.00"'), Config.values, Hypr.left], [true, {}, 10]);
+            Hypr.undo();
+            is("not confirmed: gone", [Hypr.text.includes("TEST-1"), Config.values], [false, {}]);
+            Hypr.tryScreen("TEST-1", info, { scale: 1.5 });
+            Hypr.keep();
+            is("confirmed: saved", [Config.values, Hypr.trial], [{ "display.monitors": { "TEST-1": { mode: "1920x1080@60.00", scale: 1.5 } } }, null]);
+            Config.set("display.monitors", Prefs.noScreens);
+            const clean = v => Prefs.clean(Prefs.byKey["display.monitors"], v);
+            is("nothing but a mode gets into the Lua file", [clean({ 'a"] = os.exit() --': { mode: "1x1@1", scale: 1 }, "A-1": { mode: '1x1@1" .. x', scale: 1 }, "B-1": { mode: "1x1@1", scale: 9 }, "C-1": { mode: "1x1@1", scale: 1, x: 2 } }), clean("x"), clean(null)], [{ "C-1": { mode: "1x1@1", scale: 1 } }, {}, {}]);
+        },
         () => { Net.join(n[2], "wrongpass") },
         () => { is("wrong password on new network: forgotten, old one back", [calls(), Net.failed === n[2], Net.wrongPassword, Net.active?.name, n[2].known], [["Room 304.psk", "Room 304.forget", "Home.connect"], true, true, "Home", false]); Net.join(n[2], "12345678") },
         () => { is("right password: joined, nothing undone", [calls(), Net.failed, Net.joining, Net.active?.name], [["Room 304.psk"], null, null, "Room 304"]); n[1].mode = "badsaved"; Net.join(n[1], "") },

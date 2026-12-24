@@ -24,7 +24,7 @@ Singleton {
         "proton mail": "envelope-simple", "proton calendar": "calendar-blank", "proton pass": "key", "visual studio code": "git-branch",
         "virtual machine manager": "desktop", "mpv media player": "film-strip", "mpv": "film-strip", "discord": "chat-circle",
         "steam": "game-controller", "obsidian": "notebook", "gimp": "image", "obs studio": "video-camera", "calculator": "calculator",
-        "qalculate!": "calculator", "system settings": "gear-six", "settings": "gear-six", "ตั้งค่า": "gear-six", "hyprmod": "gear-six",
+        "qalculate!": "calculator", "system settings": "gear-six", "settings": "gear-six", "ตั้งค่า": "gear-six",
         "github": "git-branch", "pacman": "download-simple", "screenshot": "image", "grim": "image", "battery": "battery-low",
         "calendar": "calendar-blank", "ปฏิทิน": "calendar-blank"
     })

@@ -31,12 +31,27 @@ Singleton {
                     toggle("audio.boost", ["เร่งได้เกิน 100%", "Allow over 100%"], false, { hint: ["ลำโพงเล็กอาจเสียงแตก", "Small speakers may distort"] }),
                     slider("audio.step", ["ระดับต่อการเลื่อนล้อหนึ่งครั้ง", "Change per wheel step"], 5, 1, 10, percent) ] } ] },
 
-            { id: "display", icon: "monitor", label: ["จอภาพ", "Display"], groups: [
+            { id: "display", icon: "monitor", label: ["จอภาพ", "Display"], more: () => Hypr.groups(), groups: [
+                { title: null, when: () => "display.monitors" in Config.values, items: [
+                    { type: "monitors", key: "display.monitors", label: ["โหมดจอที่ตั้งไว้", "Chosen screen modes"], def: noScreens, hint: ["ความละเอียด อัตรารีเฟรช ขนาด", "Resolution, refresh rate, scale"], describe: v => Object.keys(v).map(n => n + " " + v[n].mode.replace(/\.\d+$/, "") + " Hz, " + v[n].scale * 100 + "%").join(" · ") } ] },
                 { title: ["จอโน้ตบุ๊ก", "Laptop screen"], when: () => Backlight.available, items: [
                     slider("display.brightness", ["ความสว่าง", "Brightness"], 0, 1, 100, percent, { get: () => Math.round(Backlight.value * 100), set: v => Backlight.set(v / 100) }) ] },
                 { title: ["ถนอมสายตา", "Eye comfort"], items: [
                     choice("night.mode", ["แสงกลางคืน", "Night light"], "off", [["off", ["ปิด", "Off"]], ["night", ["กลางคืน", "At night"]], ["always", ["ตลอด", "Always"]]], { hint: ["กลางคืนคือ 19:00 ถึง 6:00", "Night is 19:00 to 6:00"] }),
                     slider("night.temp", ["ความอุ่นของแสง", "Warmth"], 35, 10, 80, percent) ] } ] },
+
+            { id: "keyboard", icon: "keyboard", label: ["แป้นพิมพ์และเมาส์", "Keyboard and mouse"], hypr: true, groups: [
+                { title: ["แป้นพิมพ์", "Keyboard"], items: [
+                    choice("kb.toggle", ["ปุ่มสลับภาษา", "Switch language with"], "grp:alt_shift_toggle", [["grp:alt_shift_toggle", ["Alt Shift", "Alt Shift"]], ["grp:caps_toggle", ["Caps Lock", "Caps Lock"]], ["grp:win_space_toggle", ["Win Space", "Win Space"]]]),
+                    slider("kb.delay", ["กดค้างนานแค่ไหนจึงเริ่มซ้ำ", "Hold before a key repeats"], 250, 150, 600, v => v + " ms"),
+                    slider("kb.rate", ["ความเร็วการซ้ำ", "Repeat speed"], 35, 10, 60, v => Lang.t(v + " /วิ", v + " /s")) ] },
+                { title: ["เมาส์", "Mouse"], items: [
+                    slider("mouse.speed", ["ความเร็วเคอร์เซอร์", "Pointer speed"], 0, -100, 100, v => (v > 0 ? "+" : "") + v),
+                    toggle("mouse.accel", ["ยิ่งขยับเร็วยิ่งไปไกล", "Go further when moved fast"], true, { hint: ["ปิดไว้จะเล็งในเกมง่ายกว่า", "Off is easier for aiming in games"] }) ] },
+                { title: ["ทัชแพด", "Touchpad"], items: [
+                    toggle("touchpad.natural", ["เลื่อนตามนิ้ว", "Content follows the fingers"], true),
+                    toggle("touchpad.tap", ["แตะเพื่อคลิก", "Tap to click"], true),
+                    toggle("touchpad.whileTyping", ["ปิดตอนกำลังพิมพ์", "Off while typing"], true) ] } ] },
 
             { id: "weather", icon: "cloud-sun", label: ["อากาศ", "Weather"], groups: [
                 { title: null, items: [
@@ -61,16 +76,21 @@ Singleton {
                     button("theme.image", ["ภาพ", "Picture"], ["เลือกภาพ", "Choose"], () => Theme.pickImage()),
                     choice("theme.colors", ["สี", "Colors"], "", [["design", ["ของธีม", "Empyrean"]], ["image", ["ตามภาพ", "From picture"]]], { get: () => Theme.fromImage ? "image" : "design", set: v => v === "image" ? Theme.useImage(Theme.wallpaper) : Theme.useDesignColors(), hint: ["สีเตือนไม่เปลี่ยนตามภาพ", "Warning colors never follow the picture"] }) ] } ] },
 
-            { id: "windows", icon: "app-window", label: ["หน้าต่างและแป้นพิมพ์", "Windows and keyboard"], line: true, groups: [
-                { title: ["ตั้งใน HyprMod", "Set in HyprMod"], items: [
-                    button("hyprmod.frame", ["ช่องว่าง มุมโค้ง blur เงา", "Gaps, corners, blur, shadow"], ["เปิด HyprMod", "Open HyprMod"], hyprmod),
-                    button("hyprmod.motion", ["Animation", "Animations"], ["เปิด HyprMod", "Open HyprMod"], hyprmod),
-                    button("hyprmod.input", ["แป้นพิมพ์ เมาส์ ทัชแพด", "Keyboard, mouse, touchpad"], ["เปิด HyprMod", "Open HyprMod"], hyprmod),
-                    button("hyprmod.monitors", ["ความละเอียดและอัตรารีเฟรชจอ", "Screen resolution and refresh rate"], ["เปิด HyprMod", "Open HyprMod"], hyprmod) ] } ] },
+            { id: "windows", icon: "app-window", label: ["หน้าต่าง", "Windows"], line: true, hypr: true, groups: [
+                { title: ["กรอบ", "Frame"], items: [
+                    slider("frame.gapsIn", ["ช่องว่างระหว่างหน้าต่าง", "Gap between windows"], 4, 0, 16, pixels),
+                    slider("frame.gapsOut", ["ช่องว่างขอบจอ", "Gap at the screen edge"], 6, 0, 24, pixels),
+                    slider("frame.rounding", ["ความโค้งมุม", "Corner rounding"], 14, 0, 28, pixels) ] },
+                { title: ["ความลึก", "Depth"], items: [
+                    slider("frame.blur", ["Blur", "Blur"], 8, 0, 16, v => v || Lang.t("ปิด", "Off")),
+                    toggle("frame.shadow", ["เงา", "Shadow"], true),
+                    slider("frame.dim", ["หรี่หน้าต่างที่ไม่ใช้", "Dim windows not in use"], 14, 0, 50, percent) ] },
+                { title: ["Animation", "Animations"], items: [
+                    choice("motion.speed", ["ความเร็วของหน้าต่าง", "Window speed"], "normal", [["normal", ["ปกติ", "Normal"]], ["fast", ["เร็ว", "Fast"]], ["off", ["ปิด", "Off"]]]) ] } ] },
 
             { id: "bar", icon: "align-top", label: ["Bar", "Bar"], groups: [
                 { title: ["หน้าตา", "Look"], items: [
-                    slider("bar.height", ["ความสูง Bar", "Bar height"], 42, 32, 56, v => v + " px"),
+                    slider("bar.height", ["ความสูง Bar", "Bar height"], 42, 32, 56, pixels),
                     slider("bar.opacity", ["ความทึบ Bar", "Bar opacity"], 58, 52, 100, percent), // at 50 and under the blur stops
                     choice("bar.clock", ["รูปแบบเวลา", "Clock"], "24", [["24", ["24 ชม.", "24 h"]], ["12", ["12 ชม.", "12 h"]]]) ] },
                 { title: ["สิ่งที่แสดง", "What it shows"], items: [
@@ -83,6 +103,14 @@ Singleton {
                     toggle("launcher.fixLayout", ["หาเจอแม้ลืมสลับแป้น", "Find apps typed on the wrong layout"], true, { hint: ["เช่น ิพฟอำ เจอ Brave", "Such as ิพฟอำ for Brave"] }),
                     choice("launcher.sort", ["เรียงตาม", "Sort by"], "used", [["used", ["ใช้บ่อย", "Most used"]], ["name", ["ชื่อ", "Name"]]]),
                     slider("launcher.columns", ["จำนวนคอลัมน์", "Columns"], 6, 4, 8, v => "" + v) ] } ] },
+
+            { id: "dock", icon: "align-bottom", label: ["Dock", "Dock"], groups: [
+                { title: null, items: [
+                    toggle("dock.enabled", ["แสดง Dock", "Show the Dock"], true),
+                    toggle("dock.autohide", ["ซ่อนเมื่อหน้าต่างบัง", "Hide when a window covers it"], true, { hint: ["ชี้ขอบล่างของจอเพื่อเรียกออกมา", "Point at the bottom edge to bring it back"] }),
+                    slider("dock.size", ["ขนาดไอคอน", "Icon size"], 48, 32, 72, pixels),
+                    slider("dock.zoom", ["ขยายเมื่อชี้", "Grow when pointed at"], 160, 100, 200, percent),
+                    { type: "apps", key: "dock.apps", label: ["แอปที่ปักไว้", "Pinned apps"], def: usualApps, hint: ["คลิกขวาที่ไอคอนใน Dock เพื่อปักหรือเอาออก", "Right-click an icon in the Dock to pin or unpin it"] } ] } ] },
 
             { id: "notifications", icon: "bell", label: ["การแจ้งเตือน", "Notifications"], groups: [
                 { title: ["Popup", "Popup"], items: [
@@ -107,6 +135,9 @@ Singleton {
     readonly property var items: flat(pages, page => flat(page.groups, g => (g.items ?? []).map(item => Object.assign({ page }, item))))
     readonly property var byKey: items.reduce((all, i) => { all[i.key] = i; return all; }, {})
 
+    readonly property var noScreens: ({})
+    readonly property var usualApps: ["kitty", "brave-browser", "dev.zed.Zed", "org.kde.dolphin"] // ones not installed are left out
+
     // QML's JavaScript has no flatMap.
     function flat(list, each) { return [].concat(...list.map(each)); }
 
@@ -116,7 +147,7 @@ Singleton {
     function button(key, label, action, run, more) { return Object.assign({ type: "button", key, label, action, run }, more); }
     function percent(v) { return v + "%"; }
     function minutes(v) { return Lang.t(v + " นาที", v + " min"); }
-    function hyprmod() { Quickshell.execDetached([Quickshell.shellPath("../hyprmod.sh")]); }
+    function pixels(v) { return v + " px"; }
     function text(pair) { return pair ? Lang.t(pair[0], pair[1]) : ""; }
 
     function outputs() {
@@ -133,6 +164,15 @@ Singleton {
             return typeof value === "boolean" ? value : item.def;
         if (item.type === "place")
             return value && typeof value.name === "string" && Math.abs(value.lat) <= 90 && Math.abs(value.lon) <= 180 ? value : item.def;
+        if (item.type === "apps")
+            return Array.isArray(value) ? value.filter(id => typeof id === "string") : item.def;
+        if (item.type === "monitors") {
+            const good = {};
+            for (const name in value)
+                if (/^[\w.-]+$/.test(name) && /^\d+x\d+@[\d.]+$/.test(value[name]?.mode) && value[name].scale >= 0.5 && value[name].scale <= 3)
+                    good[name] = { mode: value[name].mode, scale: value[name].scale };
+            return good;
+        }
         if (item.type === "slider")
             return typeof value === "number" && isFinite(value) ? Math.max(item.min, Math.min(item.max, Math.round(value))) : item.def;
         return item.options.some(o => o[0] === value) ? value : item.def;

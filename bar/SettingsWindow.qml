@@ -22,49 +22,55 @@ FloatingWindow {
         height: parent.height
         color: Qt.rgba(0.02, 0.047, 0.075, 0.28)
 
-        Column {
+        Field {
+            id: search
             x: 8
             y: 8
             width: parent.width - 16
+            radius: 6
+            icon: "magnifying-glass"
+            label: Lang.t("ค้นหาการตั้งค่า", "Search settings")
+            onEscaped: text = ""
+        }
 
-            Field {
-                id: search
+        Flickable {
+            anchors { fill: parent; leftMargin: 8; rightMargin: 8; topMargin: 56 }
+            contentHeight: list.height + 8
+            clip: true
+            boundsBehavior: Flickable.StopAtBounds
+            Column {
+                id: list
                 width: parent.width
-                radius: 6
-                icon: "magnifying-glass"
-                label: Lang.t("ค้นหาการตั้งค่า", "Search settings")
-                onEscaped: text = ""
-            }
-            Item { width: 1; height: 8 }
 
-            Repeater {
-                model: Prefs.pages
-                Column {
-                    id: entry
-                    required property var modelData
-                    readonly property bool current: !window.query && Settings.page === modelData.id
-                    width: parent.width
-                    Press {
+                Repeater {
+                    model: Prefs.pages
+                    Column {
+                        id: entry
+                        required property var modelData
+                        readonly property bool current: !window.query && Settings.page === modelData.id
                         width: parent.width
-                        radius: 6
-                        rest: entry.current ? Theme.fill2 : "transparent"
-                        label: Prefs.text(entry.modelData.label)
-                        Accessible.selected: entry.current
-                        onClicked: { search.text = ""; Settings.page = entry.modelData.id; }
-                        Icon { id: mark; x: 10; anchors.verticalCenter: parent.verticalCenter; name: entry.modelData.icon; color: entry.current ? Theme.dawn : Theme.muted }
-                        Strong {
-                            anchors { left: mark.right; leftMargin: 12; right: parent.right; rightMargin: 6; verticalCenter: parent.verticalCenter }
-                            text: parent.label
-                            color: entry.current ? Theme.light : Theme.muted
-                            font.weight: entry.current ? 600 : 400
-                            elide: Text.ElideRight
+                        Press {
+                            width: parent.width
+                            radius: 6
+                            rest: entry.current ? Theme.fill2 : "transparent"
+                            label: Prefs.text(entry.modelData.label)
+                            Accessible.selected: entry.current
+                            onClicked: { search.text = ""; Settings.page = entry.modelData.id; }
+                            Icon { id: mark; x: 10; anchors.verticalCenter: parent.verticalCenter; name: entry.modelData.icon; color: entry.current ? Theme.dawn : Theme.muted }
+                            Strong {
+                                anchors { left: mark.right; leftMargin: 12; right: parent.right; rightMargin: 6; verticalCenter: parent.verticalCenter }
+                                text: parent.label
+                                color: entry.current ? Theme.light : Theme.muted
+                                font.weight: entry.current ? 600 : 400
+                                elide: Text.ElideRight
+                            }
                         }
-                    }
-                    Item {
-                        visible: entry.modelData.line ?? false
-                        width: parent.width
-                        height: 15
-                        Rectangle { x: 10; y: 7; width: parent.width - 20; height: 1; color: Theme.rim }
+                        Item {
+                            visible: entry.modelData.line ?? false
+                            width: parent.width
+                            height: 15
+                            Rectangle { x: 10; y: 7; width: parent.width - 20; height: 1; color: Theme.rim }
+                        }
                     }
                 }
             }
@@ -102,6 +108,30 @@ FloatingWindow {
 
             SettingsBox { width: parent.width; items: window.found; showPage: true }
 
+            Rectangle {
+                visible: Hypr.trial !== null
+                width: parent.width
+                height: 56
+                radius: 12
+                color: Theme.fill2
+                Accessible.role: Accessible.AlertMessage
+                Accessible.name: ask.text
+                Strong {
+                    id: ask
+                    anchors { left: parent.left; leftMargin: 14; right: answers.left; rightMargin: 12; verticalCenter: parent.verticalCenter }
+                    text: Lang.t("ภาพปกติดีมั้ย จะกลับเป็นค่าเดิมใน " + Hypr.left + " วินาที", "Does it look right? Going back in " + Hypr.left + " s")
+                    font.weight: 400
+                    elide: Text.ElideRight
+                }
+                Row {
+                    id: answers
+                    anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
+                    spacing: 8
+                    TextButton { label: Lang.t("กลับค่าเดิม", "Go back"); onClicked: Hypr.undo() }
+                    TextButton { lit: true; label: Lang.t("ใช้ค่านี้", "Keep it"); onClicked: Hypr.keep() }
+                }
+            }
+
             Loader {
                 active: !window.query && ["home", "wallpaper"].includes(Settings.page)
                 visible: active
@@ -115,7 +145,7 @@ FloatingWindow {
                 showPage: true
             }
             Repeater {
-                model: window.query ? [] : window.page.groups.filter(g => !g.when || g.when())
+                model: window.query ? [] : [...window.page.groups, ...(window.page.more?.() ?? [])].filter(g => !g.when || g.when())
                 SettingsBox {
                     required property var modelData
                     width: main.width

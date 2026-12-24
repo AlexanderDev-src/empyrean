@@ -9,7 +9,10 @@ ShellRoot {
         Quickshell.execDetached(["awww", "img", Theme.wallpaper, "--transition-type", "none"]);
     }
 
-    Component.onCompleted: showWallpaper()
+    Component.onCompleted: {
+        showWallpaper();
+        Hypr.write(); // also what loads it
+    }
 
     Connections {
         target: Theme
@@ -58,6 +61,16 @@ ShellRoot {
     LazyLoader {
         active: Settings.open
         SettingsWindow {}
+    }
+
+    // On the first screen. A new one is made when that screen goes away.
+    Variants {
+        model: Config.get("dock.enabled") && Docked.cells.length > 0 ? Quickshell.screens.slice(0, 1) : []
+
+        Dock {
+            required property ShellScreen modelData
+            screen: modelData
+        }
     }
 
     Idle {}
