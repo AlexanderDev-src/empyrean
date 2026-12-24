@@ -6,6 +6,8 @@ hl.bind("ALT + Q", hl.dsp.window.close())
 hl.bind("ALT + SHIFT + Q", hl.dsp.exit())
 
 hl.env("DBUS_SESSION_BUS_ADDRESS", "unix:path=" .. os.getenv("XDG_RUNTIME_DIR") .. "/rice-lab-bus") -- see lab-shell.sh
+hl.env("KITTY_CONFIG_DIRECTORY", os.getenv("HOME") .. "/rice-lab/kitty")
+hl.env("FONTCONFIG_FILE", os.getenv("HOME") .. "/rice-lab/fonts.conf") -- Bai Jamjuree is not installed system-wide
 hl.env("RICE_LAB", "1") -- hyprmod.sh checks this before it writes anything
 
 hl.config({

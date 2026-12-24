@@ -4,3 +4,7 @@ reload_apps = false
 [templates.empyrean]
 input_path = "./colors.json.template"
 output_path = "../colors.json"
+
+[templates.kitty]
+input_path = "./kitty.conf.template"
+output_path = "../kitty-colors.conf"
