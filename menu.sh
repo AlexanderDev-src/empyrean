@@ -10,7 +10,7 @@ video_pid=${XDG_RUNTIME_DIR:?}/empyrean-video-${WAYLAND_DISPLAY:-none}
 shown=${XDG_RUNTIME_DIR:?}/empyrean-wallpaper-${WAYLAND_DISPLAY:-none}
 
 wallpapers=$(xdg-user-dir PICTURES)/Wallpapers
-favorites=${XDG_CACHE_HOME:-$HOME/.cache}/serpantinum/wallpaper/favorites.txt # the same list serpantinum has
+favorites=${XDG_STATE_HOME:-$HOME/.local/state}/empyrean/favorites.txt
 
 say() { if [ "$(jq -r '."ui.language" // "th"' "$root/settings.json" 2> /dev/null)" = en ]; then echo "$2"; else echo "$1"; fi; }
 
@@ -74,9 +74,9 @@ case $1 in
     exec qs -p "$root/bar/shell.qml" ipc call theme wallpaper "$file" ;;
 
   clipboard)
-    # serpantinum-core keeps the history, the same one in both sessions.
-    line=$(serpantinum-core clipboard export | menu "$(say "ค้นหาที่คัดลอกไว้" "Search what you copied")" -dmenu -display-columns 2 -theme-str 'window { width: 720px; } listview { columns: 1; lines: 10; }') || exit 0
-    exec serpantinum-core clipboard copy "$line" > /dev/null ;;
+    # A line of "cliphist list" is an id, a tab and a preview.
+    line=$(cliphist list | menu "$(say "ค้นหาที่คัดลอกไว้" "Search what you copied")" -dmenu -display-columns 2 -theme-str 'window { width: 720px; } listview { columns: 1; lines: 10; }') || exit 0
+    printf %s "$line" | cliphist decode | wl-copy ;;
 
   show)
     pkill -x -F "$video_pid" mpvpaper 2> /dev/null
@@ -92,15 +92,10 @@ case $1 in
 
   colors)
     matugen image "$2" -c "$root/matugen/config.toml" -m dark --prefer saturation -q || exit 1
-    [ -n "$RICE_LAB" ] && exit 0
-    # The other apps: serpantinum's own two tools, for the apps chosen in its settings.
-    tools=$HOME/.local/share/serpantinum/current/src
-    state=$HOME/.local/state/serpantinum
-    [ -d "$tools/scripts/theming" ] || exit 0
-    scheme=$(jq -r '.theme.schemeType // "scheme-tonal-spot"' ~/.config/serpantinum/settings.json)
-    export QS_STATE_DIR=$state QS_SETTINGS=$HOME/.config/serpantinum/settings.json
-    python3 "$tools/scripts/theming/matugen_generate.py" "$2" dark "$scheme" "$tools/assets/matugen/config.toml" "$state/matugen/palette.json" "$state" > /dev/null &&
-      python3 "$tools/scripts/theming/apptheme.py" apply > /dev/null
+    [ -n "$EMPYREAN_LAB" ] && exit 0
+    # Your own script for other apps, if you have one. It gets the picture.
+    mine=${XDG_CONFIG_HOME:-$HOME/.config}/empyrean/on-wallpaper
+    [ -x "$mine" ] && "$mine" "$2" > /dev/null 2>&1
     exit 0 ;; # Empyrean has its colors, whatever became of the others
 
   *) echo "usage: menu.sh wallpaper|clipboard|show FILE|colors FILE" >&2; exit 2 ;;

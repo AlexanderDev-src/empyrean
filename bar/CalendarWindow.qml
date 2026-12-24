@@ -2,7 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Wayland
 
-// The full-screen month, carried over from the serpantinum calendar widget:
+// The full-screen month, carried over from an earlier calendar widget:
 // events are filled, deadlines are outlined with a flag, and a click opens the day.
 PanelWindow {
     id: window

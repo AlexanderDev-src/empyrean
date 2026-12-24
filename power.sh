@@ -5,9 +5,9 @@ dir=$(dirname "$(readlink -f "$0")")
 
 # In the lab window these would hit the real computer, and the lock screen would count wrong
 # passwords against the real account. Inside a virtual machine the lab runs them for real.
-if [ -n "$RICE_LAB" ] && [ "$1" != logout ] && ! systemd-detect-virt --quiet; then
+if [ -n "$EMPYREAN_LAB" ] && [ "$1" != logout ] && ! systemd-detect-virt --quiet; then
   echo "lab: $1 is not run on a real computer" >&2
-  exec notify-send rice-lab "$1"
+  exec notify-send "Empyrean lab" "$1"
 fi
 
 lock() {

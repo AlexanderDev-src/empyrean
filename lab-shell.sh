@@ -3,7 +3,7 @@
 # land in the lab and the real desktop keeps its own. hyprland.lua sets the address.
 bus=${DBUS_SESSION_BUS_ADDRESS#unix:path=}
 case $bus in
-  */rice-lab-bus) ;;
+  */empyrean-lab-bus) ;;
   *) echo "Not the lab bus, refusing to touch it: $bus" >&2; exit 1 ;;
 esac
 lab=$(dirname "$(readlink -f "$0")")

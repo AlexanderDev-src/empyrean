@@ -4,9 +4,10 @@
 -- bar/Hypr.qml writes the file, and Hyprland reloads when it changes, but only
 -- if it was there the last time, so this makes an empty one. Values are nil until the shell has started.
 -- Neither step may stop this file: the VM has this folder read-only.
-local here = os.getenv("HOME") .. "/rice-lab/"
+local here = debug.getinfo(1, "S").source:match("^@(.*/)")
 local made = io.open(here .. "hyprland-settings.lua", "a")
 if made then made:close() end
+if not package.path:find(here .. "?.lua", 1, true) then package.path = here .. "?.lua;" .. package.path end
 local read, set = pcall(require, "hyprland-settings")
 if not read or type(set) ~= "table" then set = {} end
 
@@ -40,7 +41,6 @@ hl.config({
   },
   animations = { enabled = set["motion.speed"] ~= "off" },
   input = {
-    kb_layout = "us,th",
     kb_options = set["kb.toggle"],
     repeat_delay = set["kb.delay"],
     repeat_rate = set["kb.rate"],

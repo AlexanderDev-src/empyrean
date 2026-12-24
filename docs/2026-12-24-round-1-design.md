@@ -1,4 +1,4 @@
-# Empyrean รอบ 1 ถึง 21
+# Empyrean รอบ 1 ถึง 22
 
 ดีไซน์ต้นทาง: https://claude.ai/artifact/SFiZ4WrSTXYKBhr2Hw7Y4A
 
@@ -193,6 +193,17 @@
 - Hyprland ไม่มีการย่อ ปุ่มเหลืองจึงย้ายไป `special:minimized` แล้ว Dock เรียกกลับมาที่ workspace ที่ใช้อยู่ (`Docked.bring`)
 - `frame.buttons` ปิดเปิดได้ใน Settings ถ้าไม่อยากโหลดเลย ลบไฟล์ `.so`
 - เอาปุ่มคืนค่าท้ายแถวใน Settings ออก เหลือ "คืนค่าเริ่มต้นทั้งหมด" ในหน้าสำรองและคืนค่า
+
+## รอบ 22: เตรียมเปิด public
+
+รอบก่อนหน้านี้พูดถึง path และคำสั่งแบบเก่า ของที่เปลี่ยนไป:
+
+- คำสั่งหลักคือ `session/bin/empyrean` ส่วน `session/compat` แปลคำสั่งของ serpantinum ให้ config เดิมใช้ต่อได้
+- ไม่ผูกกับ `~/rice-lab` แล้ว ไฟล์ Lua หาโฟลเดอร์ตัวเองด้วย `debug.getinfo` ตัวแปรของ lab เปลี่ยนเป็น `EMPYREAN_LAB`
+- session จริงอ่าน `~/.config/empyrean/hyprland.lua` ถ้าไม่มีใช้ `session/defaults.lua` ใครอยากใช้ `~/.config/hypr` เดิมใช้ `session/my-hypr.lua`
+- คลิปบอร์ดเปลี่ยนเป็น `cliphist` ข้อมูลปฏิทินและรายการโปรดอยู่ที่ `~/.local/state/empyrean`
+- สีของแอปอื่นไม่อยู่ใน repo แล้ว เพราะเครื่องมือของ serpantinum เป็น AGPL ใครมีสคริปต์ของตัวเองวางที่ `~/.config/empyrean/on-wallpaper`
+- `install.sh` ทดสอบใน VM ที่ล้างใหม่: ติดตั้ง เข้า session ล็อก ปลดล็อก และถอนการติดตั้ง
 
 ## ยังไม่ทำ
 

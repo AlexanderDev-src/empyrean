@@ -1,0 +1,18 @@
+#!/bin/sh
+# For shortcuts written for serpantinum: the same words, passed on to Empyrean. Also stands in for
+# "serpantinumd" and for the calendar widget that ran beside it. session/my-hypr.lua puts this
+# folder first in PATH.
+case "$(basename "$0") $*" in
+  "quickshell "*serpantinum-calendar*" ipc call calendar toggle") exec empyrean calendar ;;
+  "quickshell "*serpantinum-calendar*) exit 0 ;; # Empyrean has this calendar already
+  "quickshell "*) exec /usr/bin/quickshell "$@" ;;
+  "serpantinumd start") exec empyrean start ;;
+  "serpantinum msg workspace "*) shift; exec empyrean "$@" ;;
+  "serpantinum msg toggle calendar") exec empyrean notifications ;;
+  "serpantinum msg toggle network") exec empyrean wifi ;;
+  "serpantinum msg toggle system") exec empyrean control ;;
+  "serpantinum msg toggle volume") exec empyrean sound ;;
+  "serpantinum msg toggle guide") exec empyrean settings ;;
+  "serpantinum msg toggle "*) exec empyrean "$3" ;;
+  *) exec empyrean "$@" ;;
+esac

@@ -1,10 +1,10 @@
 #!/usr/bin/env bun
 // Fetches iCal (.ics) links and Notion databases and prints the next few days of events as JSON
-// for the calendar in Empyrean. First written for the serpantinum calendar widget.
+// for the calendar in Empyrean.
 // Usage: bun calendar.ts [--from YYYY-MM-DD] --days 7 [<url | notion:<database link or id>> ...]
-// Without links it reads them from CALENDAR_LINKS or ~/.local/state/serpantinum/calendar/links.json.
+// Without links it reads them from CALENDAR_LINKS or ~/.local/state/empyrean/calendar/links.json.
 // That is the safer way: the links are secrets, and arguments show up in the process list.
-// Notion needs an integration secret in ~/.local/state/serpantinum/calendar/notion-token.
+// Notion needs an integration secret in ~/.local/state/empyrean/calendar/notion-token.
 import ical, { type ParameterValue, type VEvent } from "node-ical";
 
 export type CalendarEvent = {
@@ -43,7 +43,7 @@ export function parseCalendar(body: string, source: number, from: Date, to: Date
   return { name, events };
 }
 
-const NOTION_TOKEN_FILE = `${process.env.HOME}/.local/state/serpantinum/calendar/notion-token`;
+const NOTION_TOKEN_FILE = `${process.env.HOME}/.local/state/empyrean/calendar/notion-token`;
 
 type NotionPage = { properties: Record<string, any> };
 
@@ -164,7 +164,7 @@ if (import.meta.main) {
   const days = daysAt >= 0 ? Math.max(1, Number(args.splice(daysAt, 2)[1]) || 7) : 7;
   const fromAt = args.indexOf("--from");
   const start = fromAt >= 0 ? new Date(`${args.splice(fromAt, 2)[1]}T00:00:00`) : new Date();
-  const file = process.env.CALENDAR_LINKS ?? `${process.env.HOME}/.local/state/serpantinum/calendar/links.json`;
+  const file = process.env.CALENDAR_LINKS ?? `${process.env.HOME}/.local/state/empyrean/calendar/links.json`;
   const urls = args.length ? validLinks(args) : savedLinks(await Bun.file(file).text().catch(() => ""));
   console.log(JSON.stringify(await fetchCalendars(urls, days, new Date(), isNaN(start.getTime()) ? new Date() : start)));
 }

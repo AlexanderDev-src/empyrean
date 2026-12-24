@@ -61,7 +61,7 @@ Singleton {
 
             { id: "language", icon: "globe", label: ["ภาษา", "Language"], groups: [
                 { title: null, items: [
-                    choice("ui.language", ["ภาษาของหน้าจอ", "Interface language"], "th", [["th", ["ไทย", "ไทย"]], ["en", ["English", "English"]]]) ] } ] },
+                    choice("ui.language", ["ภาษาของหน้าจอ", "Interface language"], () => Qt.locale().name.startsWith("th") ? "th" : "en", [["th", ["ไทย", "ไทย"]], ["en", ["English", "English"]]]) ] } ] },
 
             { id: "power", icon: "battery-high", label: ["พลังงานและล็อก", "Power and lock"], line: true, groups: [
                 { title: ["เมื่อไม่ได้ใช้เครื่อง", "When nobody is using it"], items: [
@@ -145,7 +145,7 @@ Singleton {
     readonly property var byKey: items.reduce((all, i) => { all[i.key] = i; return all; }, {})
 
     readonly property var noScreens: ({})
-    readonly property var usualApps: ["kitty", "brave-browser", "dev.zed.Zed", "org.kde.dolphin"] // ones not installed are left out
+    readonly property var usualApps: ["kitty", "firefox", "brave-browser", "org.kde.dolphin", "org.gnome.Nautilus", "code", "dev.zed.Zed"] // ones not installed are left out
 
     // QML's JavaScript has no flatMap.
     function flat(list, each) { return [].concat(...list.map(each)); }

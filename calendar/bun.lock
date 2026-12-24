@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "serpantinum-calendar",
+      "name": "empyrean-calendar",
       "dependencies": {
         "node-ical": "^0.27.3",
       },
