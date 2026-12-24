@@ -19,7 +19,7 @@ Text {
         "flag": "\ue244", "arrows-out": "\ue0a2", "caret-left": "\ue138",
         "house": "\ue2c2", "monitor": "\ue32e", "align-top": "\ue512", "align-bottom": "\ue506", "squares-four": "\ue464", "archive": "\ue00c", "arrow-counter-clockwise": "\ue038",
         "mouse": "\ue33a", "keyboard": "\ue2d8", "device-mobile": "\ue1e0", "device-tablet": "\ue1e6", "speaker-hifi": "\uea08",
-        "watch": "\ue4e6", "desktop": "\ue560", "game-controller": "\ue26e"
+        "watch": "\ue4e6", "info": "\ue2ce", "desktop": "\ue560", "game-controller": "\ue26e"
     })
     text: glyphs[name] ?? ""
     color: Theme.light

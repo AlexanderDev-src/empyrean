@@ -138,6 +138,12 @@ FloatingWindow {
                 width: parent.width
                 sourceComponent: ScreensPreview {}
             }
+            Loader {
+                active: !window.query && Settings.page === "about"
+                visible: active
+                width: parent.width
+                sourceComponent: About {}
+            }
             SettingsBox {
                 width: parent.width
                 title: Lang.t("สิ่งที่แก้ไว้จากค่าเริ่มต้น", "Changed from the defaults")

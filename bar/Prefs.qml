@@ -137,7 +137,11 @@ Singleton {
                     button("backup.open", ["settings.json", "settings.json"], ["เปิดไฟล์", "Open file"], () => Config.openFile(), { hint: ["มีเฉพาะค่าที่แก้ไว้", "Holds only what you changed"] }),
                     button("backup.copy", ["สำรองไว้", "Make a backup"], ["สำรอง", "Back up"], () => Config.backup(), { hint: ["วางไว้ข้างไฟล์เดิม", "Saved next to the file"] }) ] },
                 { title: ["คืนค่า", "Reset"], items: [
-                    button("backup.reset", ["คืนค่าเริ่มต้นทั้งหมด", "Reset everything"], ["คืนค่าทั้งหมด", "Reset all"], () => Config.resetAll(), { danger: true, hint: ["ค่าเดิมถูกสำรองไว้ก่อนทุกครั้ง", "Your settings are backed up first"] }) ] } ] }
+                    button("backup.reset", ["คืนค่าเริ่มต้นทั้งหมด", "Reset everything"], ["คืนค่าทั้งหมด", "Reset all"], () => Config.resetAll(), { danger: true, hint: ["ค่าเดิมถูกสำรองไว้ก่อนทุกครั้ง", "Your settings are backed up first"] }) ] } ] },
+
+            { id: "about", icon: "info", label: ["เกี่ยวกับ", "About"], groups: [
+                { title: ["ลิงก์", "Links"], items: [
+                    button("about.github", ["GitHub", "GitHub"], ["เปิดหน้าเว็บ", "Open page"], () => Quickshell.execDetached(["xdg-open", "https://github.com/AlexanderDev-src/empyrean"]), { hint: ["โค้ด วิธีใช้ และที่แจ้งปัญหา", "Code, how to use it, and where to report problems"] }) ] } ] }
         ];
     }
 
