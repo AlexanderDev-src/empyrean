@@ -194,7 +194,7 @@ PanelWindow {
         }
     }
 
-    PopupWindow {
+    PopMenu {
         id: menu
         property string app
         readonly property int open: (Docked.windows[app] ?? []).length
@@ -203,51 +203,14 @@ PanelWindow {
         function show(id) {
             app = id;
             const cell = window.row.cells[window.row.hot];
-            anchor.rect.x = window.restX + cell.x + cell.width / 2;
-            anchor.rect.y = hot.y - 8;
-            visible = true;
-        }
-        function run(what) {
-            visible = false;
-            what();
+            popup(window.restX + cell.x + cell.width / 2, hot.y - 8);
         }
         anchor { window: window; edges: Edges.Top; gravity: Edges.Top }
-        grabFocus: true // a click elsewhere closes it
-        color: "transparent"
-        implicitWidth: 220
-        implicitHeight: rows.height + 12
-
-        Rectangle {
-            anchors.fill: parent
-            radius: Theme.round(14)
-            color: Theme.glassPanel
-            border { width: 1; color: Theme.line }
-            Accessible.role: Accessible.PopupMenu
-            Accessible.name: menu.app ? Docked.name(menu.app) : ""
-            Column {
-                id: rows
-                x: 6
-                y: 6
-                width: parent.width - 12
-                Repeater {
-                    model: [
-                        { on: menu.known, text: menu.open > 0 ? Lang.t("เปิดหน้าต่างใหม่", "New window") : Lang.t("เปิด", "Open"), run: () => Apps.run(Docked.entry(menu.app)) },
-                        { on: menu.known, text: menu.pinned ? Lang.t("เอาออกจาก Dock", "Remove from the Dock") : Lang.t("ปักไว้ใน Dock", "Keep in the Dock"), run: () => Docked.pin(menu.app, !menu.pinned) },
-                        { on: menu.open > 0, text: menu.open > 1 ? Lang.t("ปิดทั้ง " + menu.open + " หน้าต่าง", "Close all " + menu.open + " windows") : Lang.t("ปิดหน้าต่าง", "Close window"), run: () => Docked.windows[menu.app].slice().forEach(w => w.close()) }
-                    ].filter(r => r.on)
-                    Press {
-                        id: choice
-                        required property var modelData
-                        width: rows.width
-                        height: 36
-                        radius: Theme.round(8)
-                        rest: "transparent"
-                        label: modelData.text
-                        onClicked: menu.run(modelData.run)
-                        Label { anchors { left: parent.left; leftMargin: 12; verticalCenter: parent.verticalCenter } text: choice.label }
-                    }
-                }
-            }
-        }
+        name: app ? Docked.name(app) : ""
+        entries: [
+            { on: known, text: open > 0 ? Lang.t("เปิดหน้าต่างใหม่", "New window") : Lang.t("เปิด", "Open"), run: () => Apps.run(Docked.entry(app)) },
+            { on: known, text: pinned ? Lang.t("เอาออกจาก Dock", "Remove from the Dock") : Lang.t("ปักไว้ใน Dock", "Keep in the Dock"), run: () => Docked.pin(app, !pinned) },
+            { on: open > 0, text: open > 1 ? Lang.t("ปิดทั้ง " + open + " หน้าต่าง", "Close all " + open + " windows") : Lang.t("ปิดหน้าต่าง", "Close window"), run: () => Docked.windows[app].slice().forEach(w => w.close()) }
+        ].filter(r => r.on)
     }
 }

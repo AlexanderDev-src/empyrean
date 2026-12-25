@@ -1,5 +1,6 @@
 #!/bin/bash
 # menu.sh wallpaper   pick a picture or a video from ~/Pictures/Wallpapers (it runs "list" and "pick" itself)
+# menu.sh random      another picture or video from the favorites
 # menu.sh clipboard   pick something copied before; it becomes the clipboard again
 # menu.sh show FILE     put a wallpaper on the screens (the shell calls this)
 # menu.sh colors FILE   take the colors from it, for Empyrean and the other apps (the shell calls this)
@@ -73,6 +74,15 @@ case $1 in
     esac
     exec qs -p "$root/bar/shell.qml" ipc call theme wallpaper "$file" ;;
 
+  random)
+    now=$(cat "$shown" 2> /dev/null)
+    video=$(readlink "${now%.png}.video") && now=$video
+    name=$(while IFS= read -r one; do
+      [ -f "$wallpapers/$one" ] && [ "$wallpapers/$one" != "$now" ] && printf '%s\n' "$one"
+    done < <(cat "$favorites" 2> /dev/null) | shuf -n 1)
+    [ -n "$name" ] || exec notify-send -a Empyrean "$(say "ยังไม่มีวอลเปเปอร์โปรดอื่นให้สุ่ม" "No other favorite wallpaper to pick")" "$(say "ในหน้าเลือกวอลเปเปอร์ กด Alt F เพื่อใส่ในโปรด" "Press Alt F in the wallpaper list to add favorites")"
+    exec "$root/menu.sh" pick "$name" ;;
+
   clipboard)
     # A line of "cliphist list" is an id, a tab and a preview.
     line=$(cliphist list | menu "$(say "ค้นหาที่คัดลอกไว้" "Search what you copied")" -dmenu -display-columns 2 -theme-str 'window { width: 720px; } listview { columns: 1; lines: 10; }') || exit 0
@@ -98,5 +108,5 @@ case $1 in
     [ -x "$mine" ] && "$mine" "$2" > /dev/null 2>&1
     exit 0 ;; # Empyrean has its colors, whatever became of the others
 
-  *) echo "usage: menu.sh wallpaper|clipboard|show FILE|colors FILE" >&2; exit 2 ;;
+  *) echo "usage: menu.sh wallpaper|random|clipboard|show FILE|colors FILE" >&2; exit 2 ;;
 esac

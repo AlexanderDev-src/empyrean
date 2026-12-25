@@ -34,6 +34,15 @@ ShellRoot {
         }
     }
 
+    Variants {
+        model: Quickshell.screens
+
+        Desktop {
+            required property ShellScreen modelData
+            screen: modelData
+        }
+    }
+
     LazyLoader {
         active: Control.alive
         ControlCenter {}
