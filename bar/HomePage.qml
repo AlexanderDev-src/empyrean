@@ -72,43 +72,22 @@ Column {
             icon: "leaf"
             enabled: false // auto-cpufreq owns this here and needs root to override
         }
-        SmallTile {
-            label: Lang.t("ปิดไมค์", "Mute mic")
-            icon: "microphone-slash"
-            lit: root.mic?.audio?.muted ?? false
-            enabled: !!root.mic?.audio
-            onClicked: root.mic.audio.muted = !root.mic.audio.muted
-        }
     }
 
-    Column {
+    AudioSlider {
         width: parent.width
-        spacing: 6
-        Item {
-            width: parent.width
-            height: 18
-            Caption { id: soundTitle; x: 4; text: Lang.t("เสียง", "Sound"); color: Theme.light }
-            Caption {
-                anchors { right: parent.right; rightMargin: 4 }
-                width: Math.min(implicitWidth, 260)
-                elide: Text.ElideRight
-                text: root.sink?.description ?? ""
-            }
-        }
-        Slider {
-            width: parent.width
-            label: soundTitle.text
-            enabled: !!root.sink?.audio
-            max: Config.get("audio.boost") ? 1.5 : 1
-            notch: Config.get("audio.step") / 100
-            icon: root.sink?.audio?.muted ? "speaker-x" : value < 0.34 ? "speaker-low" : "speaker-high"
-            value: root.sink?.audio?.muted ? 0 : root.sink?.audio?.volume ?? 0
-            onMoved: to => {
-                root.sink.audio.muted = false;
-                root.sink.audio.volume = to;
-            }
-            onIconClicked: root.sink.audio.muted = !root.sink.audio.muted
-        }
+        title: Lang.t("เสียง", "Sound")
+        node: root.sink
+        icon: (node?.audio?.volume ?? 0) < 0.34 ? "speaker-low" : "speaker-high"
+        iconOff: "speaker-x"
+        max: Config.get("audio.boost") ? 1.5 : 1
+    }
+    AudioSlider {
+        width: parent.width
+        title: Lang.t("ไมค์", "Microphone")
+        node: root.mic
+        icon: "microphone"
+        iconOff: "microphone-slash"
     }
 
     Column {

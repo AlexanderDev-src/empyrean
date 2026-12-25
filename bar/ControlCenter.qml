@@ -60,7 +60,7 @@ PanelWindow {
             y: 10
             width: card.width - 20
             focus: true
-            source: ({ home: "HomePage.qml", wifi: "WifiPage.qml", bluetooth: "BluetoothPage.qml", notifications: "DayPage.qml" })[Control.page]
+            source: ({ home: "HomePage.qml", wifi: "WifiPage.qml", bluetooth: "BluetoothPage.qml", sound: "SoundPage.qml", notifications: "DayPage.qml" })[Control.page]
             onLoaded: enter.restart()
             Keys.onEscapePressed: {
                 if (page.item?.opened)

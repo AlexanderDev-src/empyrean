@@ -25,6 +25,7 @@ Item {
             const item = k => Prefs.byKey[k];
             is("hand-edited values are checked", [Prefs.clean(item("bar.height"), 9000), Prefs.clean(item("bar.height"), "x"), Prefs.clean(item("bar.title"), 1), Prefs.clean(item("notify.corner"), "up")], [56, 42, true, "right"]);
             is("only changes are stored", [Config.set("bar.height", 50), Config.values, Config.get("bar.height"), Config.set("bar.height", 42), Config.values], [undefined, { "bar.height": 50 }, 50, undefined, {}]);
+            is("audio devices: short names", ["Ryzen HD Audio Controller Speaker", "HyperX SoloCast Analog Stereo"].map(d => Sound.name({ description: d })), ["Ryzen Speaker", "HyperX SoloCast Analog Stereo"]);
             is("every key is used once", new Set(Prefs.items.map(i => i.key)).size, Prefs.items.length);
             is("settings search in both languages and on the wrong layout", ["ความสูง", "height", Apps.swap("ความสูง", Apps.kedmanee, Apps.qwerty)].map(q => Prefs.search(q)[0]?.key), ["bar.height", "bar.height", "bar.height"]);
         },

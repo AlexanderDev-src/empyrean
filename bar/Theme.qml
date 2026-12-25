@@ -46,6 +46,7 @@ Singleton {
     readonly property color ok: "#7FD8C4"
     readonly property color alert: "#FF949E"
     readonly property color alertText: "#2A070C"
+    readonly property color silent: "#E5484D" // a muted volume: a full bar of "alert" looks pink
     // Stays under 0.5, so blur skips it. Glass is blurred at any opacity, so it has none.
     readonly property color shadow: Prefs.glass ? "transparent" : Qt.rgba(0.02, 0.047, 0.075, 0.34)
 

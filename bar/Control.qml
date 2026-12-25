@@ -35,8 +35,8 @@ Singleton {
         target: "control"
         // not "show": the qs command line takes that word for itself
         function open(page: string): string {
-            if (!["home", "wifi", "bluetooth", "notifications"].includes(page))
-                return "use home, wifi, bluetooth or notifications";
+            if (!["home", "wifi", "bluetooth", "sound", "notifications"].includes(page))
+                return "use home, wifi, bluetooth, sound or notifications";
             root.show(page);
             return page;
         }

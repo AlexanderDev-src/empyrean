@@ -3,6 +3,7 @@ import QtQuick
 Item {
     id: root
     property string title
+    property bool switchable: true
     property bool on
     signal toggled
     width: parent.width
@@ -24,6 +25,7 @@ Item {
         Accessible.name: text
     }
     Switch {
+        visible: root.switchable
         anchors { right: parent.right; rightMargin: 4; verticalCenter: parent.verticalCenter }
         label: root.title
         lit: root.on

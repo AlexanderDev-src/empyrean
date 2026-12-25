@@ -62,9 +62,8 @@ case "$*" in
   launcher) ipc launcher toggle ;;
   calendar) ipc calendar toggle ;;
   control) ipc control toggle home ;;
-  notifications | wifi) ipc control toggle "$1" ;;
+  notifications | wifi | sound) ipc control toggle "$1" ;;
   settings) ipc settings toggle home ;;
-  sound) ipc settings toggle sound ;;
   wallpaper | clipboard) exec "$root/menu.sh" "$1" ;;
   "workspace "[1-9]" move") hypr "hl.dsp.window.move({ workspace = \"$2\" })" ;;
   "workspace "[1-9]) hypr "hl.dsp.focus({ workspace = \"$2\" })" ;;

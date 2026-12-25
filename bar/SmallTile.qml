@@ -6,7 +6,7 @@ Column {
     property string icon
     property bool lit: false
     signal clicked
-    width: 84
+    width: 114 // three in a row
     spacing: 6
 
     Press {

@@ -7,7 +7,7 @@ Text {
         "wifi-high": "\ue4ea", "wifi-medium": "\ue4ee", "wifi-low": "\ue4ec", "wifi-slash": "\ue4f2", "globe": "\ue288",
         "bluetooth": "\ue0da", "bluetooth-slash": "\ue0de",
         "speaker-high": "\ue44a", "speaker-low": "\ue44c", "speaker-x": "\ue45c", "headphones": "\ue2a6",
-        "microphone-slash": "\ue328", "sun": "\ue472", "moon": "\ue330", "moon-stars": "\ue58e", "leaf": "\ue2da", "bell-slash": "\ue0d4", "bell": "\ue0ce", "warning": "\ue4e0",
+        "microphone": "\ue326", "microphone-slash": "\ue328", "sun": "\ue472", "moon": "\ue330", "moon-stars": "\ue58e", "leaf": "\ue2da", "bell-slash": "\ue0d4", "bell": "\ue0ce", "warning": "\ue4e0",
         "chat-circle": "\ue168", "envelope-simple": "\ue218", "git-branch": "\ue278", "download-simple": "\ue20c", "image": "\ue2ca", "caret-down": "\ue136",
         "battery-full": "\ue0c0", "battery-high": "\ue0c2", "battery-medium": "\ue0c6", "battery-low": "\ue0c4", "battery-charging": "\ue0ba",
         "power": "\ue3da", "lock": "\ue2fa", "lock-simple": "\ue308", "sign-out": "\ue42a", "arrow-clockwise": "\ue036", "gear-six": "\ue272",

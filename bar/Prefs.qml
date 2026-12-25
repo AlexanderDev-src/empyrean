@@ -25,7 +25,8 @@ Singleton {
                     button("bt.list", ["อุปกรณ์ทั้งหมด", "All devices"], ["เปิดรายการ", "Open list"], () => Control.show("bluetooth")) ] } ] },
 
             { id: "sound", icon: "speaker-high", label: ["เสียง", "Sound"], groups: [
-                { title: ["เสียงออก", "Output"], dynamic: () => root.outputs() },
+                { title: ["เสียงออก", "Output"], dynamic: () => root.devices(Sound.outputs) },
+                { title: ["ไมโครโฟน", "Microphone"], dynamic: () => root.devices(Sound.inputs) },
                 { title: ["ระดับเสียง", "Volume"], items: [
                     slider("audio.volume", ["ระดับเสียง", "Volume"], 0, 0, () => Config.get("audio.boost") ? 150 : 100, percent, { get: () => Math.round((Pipewire.defaultAudioSink?.audio?.volume ?? 0) * 100), set: v => { if (Pipewire.defaultAudioSink?.audio) Pipewire.defaultAudioSink.audio.volume = v / 100; } }),
                     toggle("audio.boost", ["เร่งได้เกิน 100%", "Allow over 100%"], false, { hint: ["ลำโพงเล็กอาจเสียงแตก", "Small speakers may distort"] }),
@@ -163,11 +164,11 @@ Singleton {
     function pixels(v) { return v + " px"; }
     function text(pair) { return pair ? Lang.t(pair[0], pair[1]) : ""; }
 
-    function outputs() {
-        return Pipewire.nodes.values.filter(n => n.isSink && !n.isStream && n.audio).map(n => ({
-            type: "button", key: "output." + n.name, label: [n.description || n.name, n.description || n.name],
-            action: n === Pipewire.defaultAudioSink ? ["ใช้อยู่", "In use"] : ["ใช้อันนี้", "Use this"],
-            lit: n === Pipewire.defaultAudioSink, run: () => Pipewire.preferredDefaultAudioSink = n
+    function devices(nodes) {
+        return nodes.map(n => ({
+            type: "button", key: "device." + n.name, label: [Sound.name(n), Sound.name(n)],
+            action: Sound.current(n) ? ["ใช้อยู่", "In use"] : ["ใช้อันนี้", "Use this"],
+            lit: Sound.current(n), run: () => Sound.use(n)
         }));
     }
 

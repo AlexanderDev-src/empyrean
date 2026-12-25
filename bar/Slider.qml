@@ -9,6 +9,9 @@ Rectangle {
     property real notch: 0.05 // one key press or wheel step
     property real shown: drag.pressed ? wanted : Math.max(0, Math.min(max, value))
     property real wanted: 0
+    property bool muted: false // keeps its place, in red
+    property string quiet // said in the middle while muted and at 0, where the bar is empty
+    readonly property bool empty: Math.round(shown * 100) === 0
     signal moved(real to)
     signal iconClicked
 
@@ -21,7 +24,7 @@ Rectangle {
     color: Theme.fill1
     activeFocusOnTab: true
     Accessible.role: Accessible.Slider
-    Accessible.name: label + " " + percent.text
+    Accessible.name: label + " " + percent.text + (still.visible ? ", " + quiet : "")
     Keys.onRightPressed: step(notch)
     Keys.onUpPressed: step(notch)
     Keys.onLeftPressed: step(-notch)
@@ -35,15 +38,21 @@ Rectangle {
         border { width: 2; color: Theme.dawn }
     }
 
+    Label { id: still; visible: root.quiet !== "" && (root.muted || root.empty); anchors.centerIn: parent; text: root.quiet }
     Rectangle {
+        visible: !root.empty
         width: 40 + (parent.width - 40) * root.shown / root.max
         height: parent.height
         radius: parent.radius
-        color: Theme.light
+        color: root.muted ? Theme.silent : Theme.light
+        clip: true
+        // The same word again in dark, for the part of it that the bar covers.
+        Label { visible: still.visible; x: still.x; y: still.y; text: root.quiet; color: Theme.ink }
     }
 
     Label {
         id: percent
+        visible: root.quiet === "" || !root.empty
         anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
         text: Math.round(root.shown * 100) + "%"
         color: root.shown / root.max > 0.82 ? Theme.ink : Theme.light
@@ -71,7 +80,7 @@ Rectangle {
         anchors { left: parent.left; leftMargin: 10; verticalCenter: parent.verticalCenter }
         name: root.icon
         fill: true
-        color: Theme.ink
+        color: root.empty ? Theme.light : Theme.ink
 
         MouseArea {
             anchors { fill: parent; margins: -10 }
