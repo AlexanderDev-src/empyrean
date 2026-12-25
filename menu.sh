@@ -89,15 +89,22 @@ case $1 in
     printf %s "$line" | cliphist decode | wl-copy ;;
 
   show)
-    pkill -x -F "$video_pid" mpvpaper 2> /dev/null
+    # Two of these can run at once, as when the shell starts again. The lock keeps each step whole,
+    # or a video would be started that nobody remembers, and it would cover every later wallpaper.
+    exec 9> "$shown.lock"
+    flock 9
     printf %s "$2" > "$shown"
+    pkill -x -F "$video_pid" mpvpaper 2> /dev/null
+    flock -u 9
     # A circle that grows from somewhere on the screen.
-    awww img "$2" --transition-type any --transition-duration 1.5 --transition-fps 144 --transition-bezier .22,1,.36,1
+    awww img "$2" --transition-type any --transition-duration 1.5 --transition-fps 144 --transition-bezier .22,1,.36,1 9>&-
     video=$(readlink "${2%.png}.video") && [ -f "$video" ] || exit 0
     sleep 1.5 # the still picture spreads first, then starts to move
+    flock 9
     [ "$(cat "$shown")" = "$2" ] || exit 0
+    pkill -x -F "$video_pid" mpvpaper 2> /dev/null # the same one, asked for twice
     # -p: it stops while windows cover it
-    setsid mpvpaper -p -o "no-audio loop hwdec=auto panscan=1" '*' "$video" > /dev/null 2>&1 &
+    setsid mpvpaper -p -o "no-audio loop hwdec=auto panscan=1" '*' "$video" > /dev/null 2>&1 9>&- &
     echo $! > "$video_pid" ;;
 
   colors)
