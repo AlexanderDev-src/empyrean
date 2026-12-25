@@ -248,6 +248,14 @@
 - `menu.sh random` สุ่มจากรายการโปรด ไม่ซ้ำรูปที่ใช้อยู่
 - `menu.sh show` ต้องเข้าคิวด้วย `flock` ถ้ารันซ้อนกัน เช่นตอนอัปเดตที่ shell โหลดสองครั้งติดกัน จะมี `mpvpaper` ค้างบังทุกรูปหลังจากนั้น เทสใน `tests/wallpaper.sh`
 
+## รอบ 29: หน้าตาเมาส์
+
+- `cursors/cursors.ts` อ่านไฟล์ Xcursor เองแล้วทำเป็น PNG ไว้ใน `~/.cache/empyrean/cursors` หน้า Settings ใช้ `CursorPicker`
+- เปลี่ยนทันทีด้วย `hyprctl setcursor` กับ `gsettings` สำหรับ GTK ส่วน `look.lua` ส่งค่าให้แอปที่เปิดทีหลัง
+- Hyprland เลือกเมาส์ของตัวเองก่อนอ่าน config จึงต้องสั่งซ้ำตอน shell เริ่ม และค่าจาก `settings.json` มาถึงหลัง shell เริ่มนิดหนึ่ง (`onChosenChanged`)
+- ถ้าเมาส์หนืด ดู `hyprctl monitors -j` ที่ `hardwareCursorsInUse` ก่อน `no_hardware_cursors` ต้องเป็น 0
+- กลุ่มใน `Prefs.qml` ใช้ `below: "ไฟล์.qml"` แทน `preview: true`
+
 ## ยังไม่ทำ
 
 - ลายนิ้วมือ: เครื่องนี้ไม่มี `fprintd` จึงทดสอบไม่ได้

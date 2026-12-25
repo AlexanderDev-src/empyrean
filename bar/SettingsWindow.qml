@@ -167,7 +167,7 @@ FloatingWindow {
                     width: main.width
                     title: Prefs.text(modelData.title)
                     items: modelData.dynamic ? modelData.dynamic() : modelData.items
-                    preview: modelData.preview ?? false
+                    below: modelData.below ?? ""
                 }
             }
 

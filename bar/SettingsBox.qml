@@ -5,7 +5,7 @@ Column {
     property string title
     property var items: []
     property bool showPage: false
-    property bool preview: false // the bar, below the rows
+    property string below // a file with more, below the rows
     spacing: 6
     visible: items.length > 0
 
@@ -31,5 +31,5 @@ Column {
             }
         }
     }
-    Loader { active: root.preview; visible: active; width: parent.width; sourceComponent: BarPreview {} }
+    Loader { active: root.below !== ""; visible: active; width: parent.width; source: root.below }
 }

@@ -29,7 +29,7 @@ Singleton {
                     slider("bar.height", ["ความสูง Bar", "Bar height"], 42, 32, 56, pixels),
                     slider("bar.opacity", ["ความทึบ Bar", "Bar opacity"], () => glass ? 24 : 58, 0, 100, percent),
                     choice("bar.clock", ["รูปแบบเวลา", "Clock"], "24", [["24", ["24 ชม.", "24 h"]], ["12", ["12 ชม.", "12 h"]]]) ] },
-                { title: ["เวิร์กสเปซ", "Workspaces"], preview: true, items: [
+                { title: ["เวิร์กสเปซ", "Workspaces"], below: "BarPreview.qml", items: [
                     choice("bar.spaces", ["แสดงเป็น", "Shown as"], "icons", [["icons", ["ไอคอนแอป", "App icons"]], ["numbers", ["ตัวเลข", "Numbers"]], ["circles", ["วงกลม", "Circles"]], ["dots", ["จุด", "Dots"]]]),
                     slider("bar.workspaces", ["จำนวน", "How many"], 6, 1, 10, v => "" + v) ] },
                 { title: ["สิ่งที่แสดง", "What it shows"], items: [
@@ -112,6 +112,9 @@ Singleton {
                 { title: ["เมาส์", "Mouse"], items: [
                     slider("mouse.speed", ["ความเร็วเคอร์เซอร์", "Pointer speed"], 0, -100, 100, v => (v > 0 ? "+" : "") + v),
                     toggle("mouse.accel", ["ยิ่งขยับเร็วยิ่งไปไกล", "Go further when moved fast"], true, { hint: ["ปิดไว้จะเล็งในเกมง่ายกว่า", "Off is easier for aiming in games"] }) ] },
+                { title: ["หน้าตาเมาส์", "Pointer"], below: "CursorPicker.qml", items: [
+                    { type: "cursor", key: "mouse.cursor", label: ["แบบ", "Style"], def: null, describe: () => Cursors.name },
+                    slider("mouse.size", ["ขนาด", "Size"], 24, 16, 96, pixels, { get: () => Cursors.size, set: v => Cursors.use(Cursors.theme, v) }) ] },
                 { title: ["ทัชแพด", "Touchpad"], items: [
                     toggle("touchpad.natural", ["เลื่อนตามนิ้ว", "Content follows the fingers"], true),
                     toggle("touchpad.tap", ["แตะเพื่อคลิก", "Tap to click"], true),
@@ -187,6 +190,8 @@ Singleton {
             return typeof value === "boolean" ? value : def(item);
         if (item.type === "place")
             return value && typeof value.name === "string" && Math.abs(value.lat) <= 90 && Math.abs(value.lon) <= 180 ? value : def(item);
+        if (item.type === "cursor")
+            return value && /^[\w .+-]+$/.test(value.theme) && value.size >= 16 && value.size <= 96 ? { theme: value.theme, size: Math.round(value.size) } : def(item);
         if (item.type === "apps")
             return Array.isArray(value) ? value.filter(id => typeof id === "string") : def(item);
         if (item.type === "monitors") {

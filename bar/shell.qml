@@ -13,6 +13,7 @@ ShellRoot {
         showWallpaper();
         Hypr.write(); // also what loads it
         Update.start();
+        Cursors.start();
     }
 
     Connections {

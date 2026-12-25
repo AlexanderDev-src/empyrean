@@ -22,6 +22,7 @@ A desktop for [Hyprland](https://hypr.land), drawn with [Quickshell](https://qui
 - **Calendar**: iCal links and Notion databases, with reminders before deadlines
 - **Window buttons**: close, minimize and zoom, if you want them
 - **Right click on the desktop**: Settings, and a random wallpaper from your favorites
+- **Mouse pointer**: pick one from pictures of the themes you have, and its size
 - **Settings**: everything above in one window, with search
 
 ## Install

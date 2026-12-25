@@ -18,6 +18,15 @@ end
 
 local glass = set["theme.style"] == "glass"
 local blur, dim = set["frame.blur"] or 0, set["frame.dim"] or 0
+-- Without a choice in Settings, the pointer is the one from your own config.
+local cursor = set["mouse.cursor"]
+if cursor then
+  for _, kind in ipairs({ "XCURSOR", "HYPRCURSOR" }) do
+    hl.env(kind .. "_THEME", cursor.theme)
+    hl.env(kind .. "_SIZE", tostring(cursor.size))
+  end
+end
+
 hl.config({
   general = { border_size = 0, gaps_in = set["frame.gapsIn"], gaps_out = set["frame.gapsOut"] },
   decoration = {
