@@ -73,6 +73,9 @@ Item {
         opacity: 0
         width: 1
         focus: true
+        // After sleep Qt believes this window is not in use, although the keys do arrive. Nothing else
+        // here takes the focus, so it is simply taken back.
+        onActiveFocusChanged: if (!activeFocus) Qt.callLater(forceActiveFocus)
         echoMode: TextInput.Password
         inputMethodHints: Qt.ImhSensitiveData | Qt.ImhNoPredictiveText
         text: root.lock.password
