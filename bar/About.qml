@@ -1,7 +1,7 @@
 import QtQuick
 
 Column {
-    readonly property string version: "0.1.0 beta" // the same as the newest release
+    readonly property string version: "0.2.0 beta" // the same as the newest release
     spacing: 4
 
     Label { text: "Empyrean"; font.pixelSize: 32; lineHeight: 44 }
