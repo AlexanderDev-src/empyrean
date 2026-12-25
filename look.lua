@@ -25,7 +25,9 @@ hl.config({
     dim_inactive = dim > 0, -- no border, so dimming is what marks the focused window
     dim_strength = dim / 100,
     blur = {
-      enabled = blur > 0, size = math.max(blur, 1), passes = 3, popups = true, popups_ignorealpha = glass and 0.05 or 0.5,
+      -- Glass is drawn again under every move of a cursor that has no plane of its own, as on a screen
+      -- of a second graphics card. Two passes take a third off that; the larger size makes up for the look.
+      enabled = blur > 0, size = glass and math.max(math.floor(blur * 1.5), 1) or math.max(blur, 1), passes = glass and 2 or 3, popups = true, popups_ignorealpha = glass and 0.05 or 0.5,
       brightness = glass and 0.74 or 0.8, contrast = glass and 1.05 or 0.8916, vibrancy = glass and 0.35 or 0.1696, noise = glass and 0 or 0.012,
       -- 8 is "acrylic": a lens along every edge, a clear middle and a little rainbow
       variant = glass and 8 or 0,
