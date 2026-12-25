@@ -29,7 +29,7 @@ case $here in *[!A-Za-z0-9/._-]*) fail "Move this folder somewhere without space
 needed=(
   hyprland quickshell xdg-desktop-portal-hyprland hypridle hyprsunset hyprpolkitagent
   awww matugen rofi kitty qt6ct ffmpeg ffmpegthumbnailer zenity
-  grim slurp satty wl-clipboard cliphist jq curl libnotify xdg-user-dirs
+  grim slurp hyprpicker satty wl-clipboard cliphist jq curl libnotify xdg-user-dirs
   pipewire wireplumber networkmanager bluez upower brightnessctl playerctl bun
 )
 [ -z "$buttons" ] || needed+=(git base-devel)

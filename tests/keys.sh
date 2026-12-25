@@ -4,7 +4,7 @@
 # The programs it would run are replaced by ones that do nothing.
 lab=$(dirname "$(dirname "$(readlink -f "$0")")")
 tmp=$(mktemp -d) && trap 'rm -rf "$tmp"' EXIT
-for name in qs wpctl brightnessctl hyprctl grim slurp satty wl-copy notify-send jq awww-daemon pkill pgrep cliphist wl-paste mpvpaper hyprpolkitagent; do
+for name in qs wpctl brightnessctl hyprctl grim slurp hyprpicker satty wl-copy notify-send jq awww-daemon pkill pgrep cliphist wl-paste mpvpaper hyprpolkitagent; do
   printf '#!/bin/sh\nexit 0\n' > "$tmp/$name" && chmod +x "$tmp/$name"
 done
 printf '#!/bin/sh\necho %s\n' "$tmp" > "$tmp/xdg-user-dir" && chmod +x "$tmp/xdg-user-dir"
