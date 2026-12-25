@@ -6,7 +6,7 @@ FloatingWindow {
     title: Lang.t("ตั้งค่า Empyrean", "Empyrean Settings")
     color: Theme.glassPanel
     implicitWidth: 960
-    implicitHeight: Math.min(720, (screen?.height ?? 720) - Config.get("bar.height") - 24)
+    implicitHeight: Math.min(756, (screen?.height ?? 720) - Config.get("bar.height") - 24)
     // A fixed size is what makes Hyprland float it.
     minimumSize: Qt.size(implicitWidth, implicitHeight)
     maximumSize: Qt.size(implicitWidth, implicitHeight)
@@ -157,6 +157,7 @@ FloatingWindow {
                     width: main.width
                     title: Prefs.text(modelData.title)
                     items: modelData.dynamic ? modelData.dynamic() : modelData.items
+                    preview: modelData.preview ?? false
                 }
             }
 

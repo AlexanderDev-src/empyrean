@@ -5,6 +5,7 @@ Column {
     property string title
     property var items: []
     property bool showPage: false
+    property bool preview: false // the bar, below the rows
     spacing: 6
     visible: items.length > 0
 
@@ -30,4 +31,5 @@ Column {
             }
         }
     }
+    Loader { active: root.preview; visible: active; width: parent.width; sourceComponent: BarPreview {} }
 }

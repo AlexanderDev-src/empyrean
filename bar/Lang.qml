@@ -16,6 +16,10 @@ Singleton {
         return english ? Qt.locale("en_GB").toString(date, "ddd") : ["อา.", "จ.", "อ.", "พ.", "พฤ.", "ศ.", "ส."][date.getDay()];
     }
 
+    function time(date: date): string {
+        return Config.get("bar.clock") === "12" ? date.toLocaleTimeString(Qt.locale("en_US"), "h:mm AP") : Qt.formatTime(date, "HH:mm");
+    }
+
     IpcHandler {
         target: "lang"
         function set(code: string): string {

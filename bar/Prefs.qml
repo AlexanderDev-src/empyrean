@@ -16,6 +16,78 @@ Singleton {
         return [
             { id: "home", icon: "house", label: ["ภาพรวม", "Overview"], groups: [], line: true },
 
+            { id: "wallpaper", icon: "image", label: ["วอลเปเปอร์และธีม", "Wallpaper and theme"], groups: [
+                { title: ["ธีม", "Theme"], items: [
+                    choice("theme.style", ["ผิวของทุกอย่าง", "Surface of everything"], "solid", [["solid", ["เรียบ", "Flat"]], ["glass", ["Liquid glass", "Liquid glass"]]], { hypr: true, hint: ["ความทึบที่ยังไม่ได้แก้เองจะเปลี่ยนตาม", "Opacity you have not set yourself follows it"] }),
+                    slider("frame.rounding", ["ความโค้งมุม", "Corner rounding"], 0, 0, 28, pixels, { hypr: true, hint: ["ทั้งหน้าต่าง Bar, Dock และเมนู", "Windows, bar, Dock and menus alike"] }) ] },
+                { title: null, items: [
+                    button("theme.image", ["ภาพหรือวิดีโอ", "Picture or video"], ["เลือก", "Choose"], () => Quickshell.execDetached([Quickshell.shellPath("../menu.sh"), "wallpaper"])),
+                    choice("theme.colors", ["สี", "Colors"], "", [["design", ["ของธีม", "Empyrean"]], ["image", ["ตามภาพ", "From picture"]]], { get: () => Theme.fromImage ? "image" : "design", set: v => v === "image" ? Theme.useImage(Theme.wallpaper) : Theme.useDesignColors(), hint: ["สีเตือนไม่เปลี่ยนตามภาพ", "Warning colors never follow the picture"] }) ] } ] },
+
+            { id: "bar", icon: "align-top", label: ["Bar", "Bar"], groups: [
+                { title: ["หน้าตา", "Look"], items: [
+                    slider("bar.height", ["ความสูง Bar", "Bar height"], 42, 32, 56, pixels),
+                    slider("bar.opacity", ["ความทึบ Bar", "Bar opacity"], () => glass ? 24 : 58, 0, 100, percent),
+                    choice("bar.clock", ["รูปแบบเวลา", "Clock"], "24", [["24", ["24 ชม.", "24 h"]], ["12", ["12 ชม.", "12 h"]]]) ] },
+                { title: ["เวิร์กสเปซ", "Workspaces"], preview: true, items: [
+                    choice("bar.spaces", ["แสดงเป็น", "Shown as"], "icons", [["icons", ["ไอคอนแอป", "App icons"]], ["numbers", ["ตัวเลข", "Numbers"]], ["circles", ["วงกลม", "Circles"]], ["dots", ["จุด", "Dots"]]]),
+                    slider("bar.workspaces", ["จำนวน", "How many"], 6, 1, 10, v => "" + v) ] },
+                { title: ["สิ่งที่แสดง", "What it shows"], items: [
+                    slider("bar.tray", ["ไอคอนแอปเบื้องหลัง", "Background app icons"], 3, 0, 10, v => "" + v, { hint: ["ที่เกินจะอยู่หลังลูกศร", "The rest are behind the arrow"] }),
+                    toggle("bar.title", ["ชื่อหน้าต่างที่ใช้อยู่", "Title of the current window"], true),
+                    toggle("bar.percent", ["ตัวเลขแบต", "Battery number"], true),
+                    toggle("bar.secondFull", ["แสดงครบบนจอที่สอง", "Show everything on the second screen"], true, { hint: ["ถ้าปิด จอที่สองจะมีแค่ workspace กับเวลา", "Without it, that screen has only workspaces and the time"] }) ] } ] },
+
+            { id: "launcher", icon: "squares-four", label: ["Launcher", "Launcher"], groups: [
+                { title: ["การค้นหา", "Search"], items: [
+                    toggle("launcher.fixLayout", ["หาเจอแม้ลืมสลับแป้น", "Find apps typed on the wrong layout"], true, { hint: ["เช่น ิพฟอำ เจอ Brave", "Such as ิพฟอำ for Brave"] }),
+                    choice("launcher.sort", ["เรียงตาม", "Sort by"], "used", [["used", ["ใช้บ่อย", "Most used"]], ["name", ["ชื่อ", "Name"]]]),
+                    slider("launcher.columns", ["จำนวนคอลัมน์", "Columns"], 6, 4, 8, v => "" + v) ] } ] },
+
+            { id: "windows", icon: "app-window", label: ["หน้าต่าง", "Windows"], hypr: true, groups: [
+                { title: ["กรอบ", "Frame"], items: [
+                    slider("frame.gapsIn", ["ช่องว่างระหว่างหน้าต่าง", "Gap between windows"], 4, 0, 16, pixels),
+                    slider("frame.gapsOut", ["ช่องว่างขอบจอ", "Gap at the screen edge"], 6, 0, 24, pixels) ] },
+                { title: ["แถบหัวหน้าต่าง", "Title bar"], items: [
+                    toggle("frame.buttons", ["ปุ่มปิด ย่อ ขยาย", "Close, minimize and zoom buttons"], true, { hint: ["อันที่ย่ออยู่เรียกกลับได้จาก Dock", "The Dock brings back a minimized window"] }) ] },
+                { title: ["ความลึก", "Depth"], items: [
+                    slider("frame.blur", ["Blur", "Blur"], 8, 0, 16, v => v || Lang.t("ปิด", "Off")),
+                    toggle("frame.shadow", ["เงา", "Shadow"], true),
+                    slider("frame.dim", ["หรี่หน้าต่างที่ไม่ใช้", "Dim windows not in use"], 14, 0, 50, percent) ] },
+                { title: ["Animation", "Animations"], items: [
+                    choice("motion.speed", ["ความเร็วของหน้าต่าง", "Window speed"], "normal", [["normal", ["ปกติ", "Normal"]], ["fast", ["เร็ว", "Fast"]], ["off", ["ปิด", "Off"]]]) ] } ] },
+
+            { id: "display", icon: "monitor", label: ["จอภาพ", "Display"], more: () => Hypr.groups(), groups: [
+                { title: null, when: () => "display.monitors" in Config.values, items: [
+                    { type: "monitors", key: "display.monitors", label: ["โหมดจอที่ตั้งไว้", "Chosen screen modes"], def: noScreens, hint: ["ความละเอียด อัตรารีเฟรช ขนาด", "Resolution, refresh rate, scale"], describe: v => Object.keys(v).map(n => n + " " + v[n].mode.replace(/\.\d+$/, "") + " Hz, " + v[n].scale * 100 + "%").join(" · ") } ] },
+                { title: ["จอโน้ตบุ๊ก", "Laptop screen"], when: () => Backlight.available, items: [
+                    slider("display.brightness", ["ความสว่าง", "Brightness"], 0, 1, 100, percent, { get: () => Math.round(Backlight.value * 100), set: v => Backlight.set(v / 100) }) ] },
+                { title: ["ถนอมสายตา", "Eye comfort"], items: [
+                    choice("night.mode", ["แสงกลางคืน", "Night light"], "off", [["off", ["ปิด", "Off"]], ["night", ["กลางคืน", "At night"]], ["always", ["ตลอด", "Always"]]], { hint: ["กลางคืนคือ 19:00 ถึง 6:00", "Night is 19:00 to 6:00"] }),
+                    slider("night.temp", ["ความอุ่นของแสง", "Warmth"], 35, 10, 80, percent) ] } ] },
+
+            { id: "dock", icon: "align-bottom", label: ["Dock", "Dock"], groups: [
+                { title: null, items: [
+                    toggle("dock.enabled", ["แสดง Dock", "Show the Dock"], true),
+                    toggle("dock.autohide", ["ซ่อนเมื่อหน้าต่างบัง", "Hide when a window covers it"], true, { hint: ["ชี้ขอบล่างของจอเพื่อเรียกออกมา", "Point at the bottom edge to bring it back"] }),
+                    slider("dock.size", ["ขนาดไอคอน", "Icon size"], 48, 32, 72, pixels),
+                    slider("dock.opacity", ["ความทึบ", "Opacity"], () => glass ? 16 : 82, 0, 100, percent, { hypr: true, hint: ["0% คือใสสนิท ไม่มี blur", "0% is fully clear, without blur"] }),
+                    slider("dock.gap", ["ระยะระหว่างไอคอน", "Space between icons"], 8, 0, 28, pixels),
+                    slider("dock.edge", ["ระยะจากขอบจอ", "Distance from the screen edge"], () => Config.get("frame.gapsOut"), 0, 40, pixels),
+                    slider("dock.zoom", ["ขยายเมื่อชี้", "Grow when pointed at"], 160, 100, 200, percent),
+                    { type: "apps", key: "dock.apps", label: ["แอปที่ปักไว้", "Pinned apps"], def: usualApps, hint: ["คลิกขวาที่ไอคอนใน Dock เพื่อปักหรือเอาออก", "Right-click an icon in the Dock to pin or unpin it"] } ] } ] },
+
+            { id: "notifications", icon: "bell", label: ["การแจ้งเตือน", "Notifications"], line: true, groups: [
+                { title: ["Popup", "Popup"], items: [
+                    choice("notify.corner", ["ตำแหน่ง", "Position"], "right", [["left", ["ซ้าย", "Left"]], ["center", ["กลาง", "Center"]], ["right", ["ขวา", "Right"]]]),
+                    slider("notify.max", ["ซ้อนได้สูงสุด", "Most at once"], 3, 1, 5, v => Lang.t(v + " ใบ", "" + v)),
+                    slider("notify.timeout", ["หายเองใน", "Disappear after"], 6, 3, 15, v => Lang.t(v + " วิ", v + " s")),
+                    button("notify.test", ["ดูตัวอย่าง", "Preview"], ["ส่งหนึ่งใบ", "Send one"], () => Quickshell.execDetached(["notify-send", "-a", "Empyrean", Lang.t("ตัวอย่าง", "Preview"), Lang.t("หน้าตาจะเป็นแบบนี้", "This is how it looks")])) ] },
+                { title: ["ปฏิทิน", "Calendar"], items: [
+                    choice("calendar.remind", ["เตือนก่อนกำหนดส่ง", "Remind before a deadline"], "1", [["0", ["ปิด", "Off"]], ["1", ["1 วัน", "1 day"]], ["3", ["3 วัน", "3 days"]]], { hint: ["เริ่ม 8:00 โหลดปฏิทินทุก 30 นาที", "From 8:00. Loads the calendars every 30 minutes"] }) ] },
+                { title: ["ความเงียบ", "Quiet"], items: [
+                    toggle("notify.dnd", ["ห้ามรบกวน", "Do not disturb"], false, { hint: ["ใบด่วนยังเด้ง", "Urgent ones still appear"] }) ] } ] },
+
             { id: "net", icon: "wifi-high", label: ["เครือข่าย", "Network"], groups: [
                 { title: ["Wi-Fi", "Wi-Fi"], items: [
                     toggle("wifi.enabled", ["Wi-Fi", "Wi-Fi"], false, { get: () => Net.enabled, set: v => Net.setEnabled(v) }),
@@ -31,15 +103,6 @@ Singleton {
                     slider("audio.volume", ["ระดับเสียง", "Volume"], 0, 0, () => Config.get("audio.boost") ? 150 : 100, percent, { get: () => Math.round((Pipewire.defaultAudioSink?.audio?.volume ?? 0) * 100), set: v => { if (Pipewire.defaultAudioSink?.audio) Pipewire.defaultAudioSink.audio.volume = v / 100; } }),
                     toggle("audio.boost", ["เร่งได้เกิน 100%", "Allow over 100%"], false, { hint: ["ลำโพงเล็กอาจเสียงแตก", "Small speakers may distort"] }),
                     slider("audio.step", ["ระดับต่อการเลื่อนล้อหนึ่งครั้ง", "Change per wheel step"], 5, 1, 10, percent) ] } ] },
-
-            { id: "display", icon: "monitor", label: ["จอภาพ", "Display"], more: () => Hypr.groups(), groups: [
-                { title: null, when: () => "display.monitors" in Config.values, items: [
-                    { type: "monitors", key: "display.monitors", label: ["โหมดจอที่ตั้งไว้", "Chosen screen modes"], def: noScreens, hint: ["ความละเอียด อัตรารีเฟรช ขนาด", "Resolution, refresh rate, scale"], describe: v => Object.keys(v).map(n => n + " " + v[n].mode.replace(/\.\d+$/, "") + " Hz, " + v[n].scale * 100 + "%").join(" · ") } ] },
-                { title: ["จอโน้ตบุ๊ก", "Laptop screen"], when: () => Backlight.available, items: [
-                    slider("display.brightness", ["ความสว่าง", "Brightness"], 0, 1, 100, percent, { get: () => Math.round(Backlight.value * 100), set: v => Backlight.set(v / 100) }) ] },
-                { title: ["ถนอมสายตา", "Eye comfort"], items: [
-                    choice("night.mode", ["แสงกลางคืน", "Night light"], "off", [["off", ["ปิด", "Off"]], ["night", ["กลางคืน", "At night"]], ["always", ["ตลอด", "Always"]]], { hint: ["กลางคืนคือ 19:00 ถึง 6:00", "Night is 19:00 to 6:00"] }),
-                    slider("night.temp", ["ความอุ่นของแสง", "Warmth"], 35, 10, 80, percent) ] } ] },
 
             { id: "keyboard", icon: "keyboard", label: ["แป้นพิมพ์และเมาส์", "Keyboard and mouse"], hypr: true, groups: [
                 { title: ["แป้นพิมพ์", "Keyboard"], items: [
@@ -71,67 +134,6 @@ Singleton {
                     slider("idle.sleep", ["พักเครื่อง", "Sleep after"], 20, 5, 120, minutes) ] },
                 { title: ["ตอนนี้", "Now"], items: [
                     button("lock.now", ["หน้าล็อก", "Lock screen"], ["ล็อกเลย", "Lock now"], () => Quickshell.execDetached([Quickshell.shellPath("../power.sh"), "lock"])) ] } ] },
-
-            { id: "wallpaper", icon: "image", label: ["วอลเปเปอร์และธีม", "Wallpaper and theme"], groups: [
-                { title: ["ธีม", "Theme"], items: [
-                    choice("theme.style", ["ผิวของทุกอย่าง", "Surface of everything"], "solid", [["solid", ["เรียบ", "Flat"]], ["glass", ["Liquid glass", "Liquid glass"]]], { hypr: true, hint: ["ความโค้ง ความทึบ และ blur ที่ยังไม่ได้แก้เองจะเปลี่ยนตาม", "Corners, opacity and blur you have not set yourself follow it"] }) ] },
-                { title: null, items: [
-                    button("theme.image", ["ภาพหรือวิดีโอ", "Picture or video"], ["เลือก", "Choose"], () => Quickshell.execDetached([Quickshell.shellPath("../menu.sh"), "wallpaper"])),
-                    choice("theme.colors", ["สี", "Colors"], "", [["design", ["ของธีม", "Empyrean"]], ["image", ["ตามภาพ", "From picture"]]], { get: () => Theme.fromImage ? "image" : "design", set: v => v === "image" ? Theme.useImage(Theme.wallpaper) : Theme.useDesignColors(), hint: ["สีเตือนไม่เปลี่ยนตามภาพ", "Warning colors never follow the picture"] }) ] } ] },
-
-            { id: "windows", icon: "app-window", label: ["หน้าต่าง", "Windows"], line: true, hypr: true, groups: [
-                { title: ["กรอบ", "Frame"], items: [
-                    slider("frame.gapsIn", ["ช่องว่างระหว่างหน้าต่าง", "Gap between windows"], 4, 0, 16, pixels),
-                    slider("frame.gapsOut", ["ช่องว่างขอบจอ", "Gap at the screen edge"], 6, 0, 24, pixels),
-                    slider("frame.rounding", ["ความโค้งมุม", "Corner rounding"], () => glass ? 18 : 0, 0, 28, pixels, { hint: ["ทั้งหน้าต่าง Bar, Dock และเมนู", "Windows, bar, Dock and menus alike"] }) ] },
-                { title: ["แถบหัวหน้าต่าง", "Title bar"], items: [
-                    toggle("frame.buttons", ["ปุ่มปิด ย่อ ขยาย", "Close, minimize and zoom buttons"], true, { hint: ["อันที่ย่ออยู่เรียกกลับได้จาก Dock", "The Dock brings back a minimized window"] }) ] },
-                { title: ["ความลึก", "Depth"], items: [
-                    slider("frame.blur", ["Blur", "Blur"], 8, 0, 16, v => v || Lang.t("ปิด", "Off")),
-                    toggle("frame.shadow", ["เงา", "Shadow"], true),
-                    slider("frame.dim", ["หรี่หน้าต่างที่ไม่ใช้", "Dim windows not in use"], 14, 0, 50, percent) ] },
-                { title: ["Animation", "Animations"], items: [
-                    choice("motion.speed", ["ความเร็วของหน้าต่าง", "Window speed"], "normal", [["normal", ["ปกติ", "Normal"]], ["fast", ["เร็ว", "Fast"]], ["off", ["ปิด", "Off"]]]) ] } ] },
-
-            { id: "bar", icon: "align-top", label: ["Bar", "Bar"], groups: [
-                { title: ["หน้าตา", "Look"], items: [
-                    slider("bar.height", ["ความสูง Bar", "Bar height"], 42, 32, 56, pixels),
-                    slider("bar.opacity", ["ความทึบ Bar", "Bar opacity"], () => glass ? 24 : 58, 0, 100, percent),
-                    choice("bar.clock", ["รูปแบบเวลา", "Clock"], "24", [["24", ["24 ชม.", "24 h"]], ["12", ["12 ชม.", "12 h"]]]) ] },
-                { title: ["สิ่งที่แสดง", "What it shows"], items: [
-                    slider("bar.workspaces", ["จำนวนเวิร์กสเปซ", "Workspaces"], 6, 1, 10, v => "" + v),
-                    slider("bar.tray", ["ไอคอนแอปเบื้องหลัง", "Background app icons"], 3, 0, 10, v => "" + v, { hint: ["ที่เกินจะอยู่หลังลูกศร", "The rest are behind the arrow"] }),
-                    toggle("bar.title", ["ชื่อหน้าต่างที่ใช้อยู่", "Title of the current window"], true),
-                    toggle("bar.percent", ["ตัวเลขแบต", "Battery number"], true),
-                    toggle("bar.secondFull", ["แสดงครบบนจอที่สอง", "Show everything on the second screen"], true, { hint: ["ถ้าปิด จอที่สองจะมีแค่ workspace กับเวลา", "Without it, that screen has only workspaces and the time"] }) ] } ] },
-
-            { id: "launcher", icon: "squares-four", label: ["Launcher", "Launcher"], groups: [
-                { title: ["การค้นหา", "Search"], items: [
-                    toggle("launcher.fixLayout", ["หาเจอแม้ลืมสลับแป้น", "Find apps typed on the wrong layout"], true, { hint: ["เช่น ิพฟอำ เจอ Brave", "Such as ิพฟอำ for Brave"] }),
-                    choice("launcher.sort", ["เรียงตาม", "Sort by"], "used", [["used", ["ใช้บ่อย", "Most used"]], ["name", ["ชื่อ", "Name"]]]),
-                    slider("launcher.columns", ["จำนวนคอลัมน์", "Columns"], 6, 4, 8, v => "" + v) ] } ] },
-
-            { id: "dock", icon: "align-bottom", label: ["Dock", "Dock"], groups: [
-                { title: null, items: [
-                    toggle("dock.enabled", ["แสดง Dock", "Show the Dock"], true),
-                    toggle("dock.autohide", ["ซ่อนเมื่อหน้าต่างบัง", "Hide when a window covers it"], true, { hint: ["ชี้ขอบล่างของจอเพื่อเรียกออกมา", "Point at the bottom edge to bring it back"] }),
-                    slider("dock.size", ["ขนาดไอคอน", "Icon size"], 48, 32, 72, pixels),
-                    slider("dock.opacity", ["ความทึบ", "Opacity"], () => glass ? 16 : 82, 0, 100, percent, { hypr: true, hint: ["0% คือใสสนิท ไม่มี blur", "0% is fully clear, without blur"] }),
-                    slider("dock.gap", ["ระยะระหว่างไอคอน", "Space between icons"], 8, 0, 28, pixels),
-                    slider("dock.edge", ["ระยะจากขอบจอ", "Distance from the screen edge"], () => Config.get("frame.gapsOut"), 0, 40, pixels),
-                    slider("dock.zoom", ["ขยายเมื่อชี้", "Grow when pointed at"], 160, 100, 200, percent),
-                    { type: "apps", key: "dock.apps", label: ["แอปที่ปักไว้", "Pinned apps"], def: usualApps, hint: ["คลิกขวาที่ไอคอนใน Dock เพื่อปักหรือเอาออก", "Right-click an icon in the Dock to pin or unpin it"] } ] } ] },
-
-            { id: "notifications", icon: "bell", label: ["การแจ้งเตือน", "Notifications"], groups: [
-                { title: ["Popup", "Popup"], items: [
-                    choice("notify.corner", ["ตำแหน่ง", "Position"], "right", [["left", ["ซ้าย", "Left"]], ["center", ["กลาง", "Center"]], ["right", ["ขวา", "Right"]]]),
-                    slider("notify.max", ["ซ้อนได้สูงสุด", "Most at once"], 3, 1, 5, v => Lang.t(v + " ใบ", "" + v)),
-                    slider("notify.timeout", ["หายเองใน", "Disappear after"], 6, 3, 15, v => Lang.t(v + " วิ", v + " s")),
-                    button("notify.test", ["ดูตัวอย่าง", "Preview"], ["ส่งหนึ่งใบ", "Send one"], () => Quickshell.execDetached(["notify-send", "-a", "Empyrean", Lang.t("ตัวอย่าง", "Preview"), Lang.t("หน้าตาจะเป็นแบบนี้", "This is how it looks")])) ] },
-                { title: ["ปฏิทิน", "Calendar"], items: [
-                    choice("calendar.remind", ["เตือนก่อนกำหนดส่ง", "Remind before a deadline"], "1", [["0", ["ปิด", "Off"]], ["1", ["1 วัน", "1 day"]], ["3", ["3 วัน", "3 days"]]], { hint: ["เริ่ม 8:00 โหลดปฏิทินทุก 30 นาที", "From 8:00. Loads the calendars every 30 minutes"] }) ] },
-                { title: ["ความเงียบ", "Quiet"], items: [
-                    toggle("notify.dnd", ["ห้ามรบกวน", "Do not disturb"], false, { hint: ["ใบด่วนยังเด้ง", "Urgent ones still appear"] }) ] } ] },
 
             { id: "backup", icon: "archive", label: ["สำรองและคืนค่า", "Backup and reset"], groups: [
                 { title: ["ไฟล์ตั้งค่า", "Settings file"], items: [

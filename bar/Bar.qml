@@ -66,7 +66,7 @@ PanelWindow {
                 anchors.verticalCenter: parent.verticalCenter
                 text: Lang.day(clock.date)
                     + Qt.locale(Lang.t("th_TH", "en_GB")).toString(clock.date, " d MMM\u2002")
-                    + (Config.get("bar.clock") === "12" ? clock.date.toLocaleTimeString(Qt.locale("en_US"), "h:mm AP") : Qt.formatTime(clock.date, "HH:mm"))
+                    + Lang.time(clock.date)
             }
             Item { visible: Weather.ready; width: 2; height: 1 }
             Icon { visible: Weather.ready; anchors.verticalCenter: parent.verticalCenter; name: Weather.now?.icon ?? ""; font.pixelSize: 18 }
