@@ -1,6 +1,6 @@
 #!/bin/sh
 # What the shortcuts call. session/hyprland.lua puts this folder in PATH.
-#   empyrean start | reload | lock
+#   empyrean start | reload | lock | update
 #   empyrean launcher | control | wifi | notifications | calendar | sound | wallpaper | clipboard | settings
 #   empyrean workspace N [move]
 #   empyrean volume raise | lower | mute-toggle | mic-toggle
@@ -60,6 +60,7 @@ case "$*" in
     pkill -f "^qs -p $shell\$"
     start ;;
   lock) exec "$root/power.sh" lock ;;
+  update) exec "$root/update.sh" ;;
 
   "volume raise") exec wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+ ;;
   "volume lower") exec wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%- ;;

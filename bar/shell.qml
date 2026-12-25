@@ -12,6 +12,7 @@ ShellRoot {
     Component.onCompleted: {
         showWallpaper();
         Hypr.write(); // also what loads it
+        Update.start();
     }
 
     Connections {

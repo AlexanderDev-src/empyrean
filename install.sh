@@ -9,6 +9,7 @@ set -e
 here=$(dirname "$(readlink -f "$0")")
 entry=/usr/share/wayland-sessions/empyrean.desktop
 config=${XDG_CONFIG_HOME:-$HOME/.config}/empyrean
+command=$HOME/.local/bin/empyrean
 
 say() { printf '\n\033[1m%s\033[0m\n' "$1"; }
 fail() { echo "$1" >&2; exit 1; }
@@ -19,7 +20,11 @@ for option in "$@"; do
   case $option in
     --my-hypr) my_hypr=1 ;;
     --buttons) buttons=1 ;;
-    --remove) sudo rm -f "$entry"; echo "Removed from the login screen. Your settings are still in $here and $config."; exit 0 ;;
+    --remove)
+      sudo rm -f "$entry"
+      [ "$(readlink -f "$command")" != "$here/session/bin/empyrean" ] || rm -f "$command"
+      echo "Removed from the login screen. Your settings are still in $here and $config."
+      exit 0 ;;
     *) sed -n '2,7s/^# \{0,1\}//p' "$0"; exit 2 ;;
   esac
 done
@@ -69,17 +74,29 @@ if [ -n "$buttons" ]; then
   "$here/session/plugin.sh" || echo "Not built. Everything else works without them."
 fi
 
+say "The empyrean command"
+if [ ! -e "$command" ] || [ "$(readlink -f "$command")" = "$here/session/bin/empyrean" ]; then
+  mkdir -p "$(dirname "$command")" && ln -sfn "$here/session/bin/empyrean" "$command"
+  echo "\"empyrean update\" brings new releases."
+  case :$PATH: in *":$HOME/.local/bin:"*) ;; *) echo "In Empyrean it just works. Elsewhere, add ~/.local/bin to your PATH." ;; esac
+else
+  echo "Skipped: $command is something else."
+fi
+
 say "Login screen"
 Hyprland --verify-config -c "$here/session/hyprland.lua" 2>&1 | grep -q 'config ok' || {
   Hyprland --verify-config -c "$here/session/hyprland.lua" 2>&1 | tail -5 >&2
   fail "The config has an error, so Empyrean was not added to the login screen."
 }
-sudo tee "$entry" > /dev/null << END
-[Desktop Entry]
+wanted="[Desktop Entry]
 Name=Empyrean
 Comment=Hyprland with the Empyrean desktop
 Exec=/usr/bin/start-hyprland -- -c $here/session/hyprland.lua
 Type=Application
-DesktopNames=Hyprland
-END
-echo "Added. Log out and choose Empyrean. This folder has to stay where it is."
+DesktopNames=Hyprland"
+if [ "$(cat "$entry" 2> /dev/null)" = "$wanted" ]; then # an update asks for no password then
+  echo "There already."
+else
+  echo "$wanted" | sudo tee "$entry" > /dev/null
+  echo "Added. Log out and choose Empyrean. This folder has to stay where it is."
+fi

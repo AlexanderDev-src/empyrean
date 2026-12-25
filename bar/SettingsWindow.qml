@@ -58,11 +58,21 @@ FloatingWindow {
                             onClicked: { search.text = ""; Settings.page = entry.modelData.id; }
                             Icon { id: mark; x: 10; anchors.verticalCenter: parent.verticalCenter; name: entry.modelData.icon; color: entry.current ? Theme.dawn : Theme.muted }
                             Strong {
-                                anchors { left: mark.right; leftMargin: 12; right: parent.right; rightMargin: 6; verticalCenter: parent.verticalCenter }
+                                anchors { left: mark.right; leftMargin: 12; right: news.visible ? news.left : parent.right; rightMargin: 6; verticalCenter: parent.verticalCenter }
                                 text: parent.label
                                 color: entry.current ? Theme.light : Theme.muted
                                 font.weight: entry.current ? 600 : 400
                                 elide: Text.ElideRight
+                            }
+                            Rectangle {
+                                id: news
+                                visible: entry.modelData.id === "about" && Update.found !== ""
+                                anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
+                                width: newsText.implicitWidth + 14
+                                height: 22
+                                radius: Theme.round(11)
+                                color: Theme.dawn
+                                Caption { id: newsText; anchors.centerIn: parent; text: Lang.t("อัปเดตใหม่", "New update"); color: Theme.dawnText }
                             }
                         }
                         Item {

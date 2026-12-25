@@ -1,7 +1,6 @@
 import QtQuick
 
 Column {
-    readonly property string version: "0.2.0 beta" // the same as the newest release
     spacing: 4
 
     Label { text: "Empyrean"; font.pixelSize: 32; lineHeight: 44 }
@@ -13,5 +12,12 @@ Column {
         font.weight: 400
         wrapMode: Text.Wrap
     }
-    Caption { text: Lang.t("รุ่น " + version + " · โอเพนซอร์ส สัญญาอนุญาต MIT", "Version " + version + " · open source, MIT license") }
+    Caption { text: (Update.version ? Lang.t("รุ่น ", "Version ") + Update.version + " · " : "") + Lang.t("โอเพนซอร์ส สัญญาอนุญาต MIT", "open source, MIT license") }
+
+    Loader {
+        active: Update.found !== ""
+        visible: active
+        anchors.horizontalCenter: parent.horizontalCenter
+        sourceComponent: UpdateButton {}
+    }
 }

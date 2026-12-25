@@ -14,7 +14,7 @@ A desktop for [Hyprland](https://hypr.land), drawn with [Quickshell](https://qui
 
 ## What is in it
 
-- **Bar**: every workspace as the icons of its apps, tray icons, weather, battery, keyboard layout
+- **Bar**: workspaces as app icons, numbers, circles or dots; tray icons, weather, battery, keyboard layout
 - **Dock**: icons grow under the pointer; opacity, spacing and size are yours to set
 - **Two styles**: flat with square corners, or liquid glass
 - **Wallpaper**: pictures and videos, with favorites; [matugen](https://github.com/InioX/matugen) takes the colors from it
@@ -28,12 +28,12 @@ A desktop for [Hyprland](https://hypr.land), drawn with [Quickshell](https://qui
 You need Arch Linux, or something based on it, with Hyprland 0.57 or newer.
 
 ```sh
-git clone https://github.com/AlexanderDev-src/empyrean ~/empyrean
-cd ~/empyrean
-./install.sh
+curl -fsSL https://raw.githubusercontent.com/AlexanderDev-src/empyrean/main/get.sh | bash
 ```
 
-Then log out and choose **Empyrean** on the login screen. Your other sessions stay there, and nothing in `~/.config/hypr` is changed.
+It downloads the newest release to `~/empyrean`, installs the programs that are missing, and asks for your password when it needs it. You can [read it first](get.sh). Then log out and choose **Empyrean** on the login screen. Your other sessions stay there, and nothing in `~/.config/hypr` is changed.
+
+To give options, end the line with `| bash -s -- --my-hypr`, or run `~/empyrean/install.sh` with them later.
 
 | Option | What it does |
 | --- | --- |
@@ -43,7 +43,7 @@ Then log out and choose **Empyrean** on the login screen. Your other sessions st
 
 To look at it first, in a window and without installing the session: `Hyprland -c ~/empyrean/hyprland.lua`. `Alt+Return` opens a terminal there, `Alt+Shift+Q` closes it.
 
-**Update** with `git pull`. After a Hyprland update, run `session/plugin.sh` again if you use the window buttons; until then they are just not there.
+**Update** with `empyrean update`, or with the button in Settings, About, which appears when there is a new release. It stops if you changed files of Empyrean yourself, and goes back to the old version if something fails. After a Hyprland update, run `session/plugin.sh` again if you use the window buttons; until then they are just not there.
 
 ## Shortcuts
 
@@ -75,7 +75,7 @@ hl.bind("SUPER + W", hl.dsp.exec_cmd("firefox"))
 - **Calendar**: put your links, one per line, in `~/.local/state/empyrean/calendar/links.json` as `{"urls": "https://...ics\nnotion:https://..."}`. Notion also needs an integration secret in `notion-token` beside it. Both are secrets: `chmod 600` them.
 - **Colors for other apps**: an executable `~/.config/empyrean/on-wallpaper` is run with the picture each time it changes.
 
-The weather comes from [Open-Meteo](https://open-meteo.com), once you choose a city. Nothing else is sent anywhere.
+The weather comes from [Open-Meteo](https://open-meteo.com), once you choose a city. Once a day Empyrean asks GitHub for the newest release; Settings, About turns that off. Nothing else is sent anywhere.
 
 ## If something goes wrong
 
@@ -91,12 +91,10 @@ The weather comes from [Open-Meteo](https://open-meteo.com), once you choose a c
 ต้องใช้ Arch Linux กับ Hyprland 0.57 ขึ้นไป
 
 ```sh
-git clone https://github.com/AlexanderDev-src/empyrean ~/empyrean
-cd ~/empyrean
-./install.sh
+curl -fsSL https://raw.githubusercontent.com/AlexanderDev-src/empyrean/main/get.sh | bash
 ```
 
-เสร็จแล้วออกจากระบบ แล้วเลือก **Empyrean** ในหน้าล็อกอิน session เดิมยังอยู่ และไม่มีอะไรใน `~/.config/hypr` ถูกแก้ ถ้าอยากใช้ปุ่มลัดเดิมของตัวเอง ให้รัน `./install.sh --my-hypr`
+เสร็จแล้วออกจากระบบ แล้วเลือก **Empyrean** ในหน้าล็อกอิน session เดิมยังอยู่ และไม่มีอะไรใน `~/.config/hypr` ถูกแก้ ถ้าอยากใช้ปุ่มลัดเดิมของตัวเอง ให้รัน `~/empyrean/install.sh --my-hypr` อัปเดตด้วย `empyrean update` หรือกดปุ่มในหน้าตั้งค่า เกี่ยวกับ
 
 ## License
 
