@@ -15,7 +15,7 @@ A desktop for [Hyprland](https://hypr.land), drawn with [Quickshell](https://qui
 ## What is in it
 
 - **Bar**: workspaces as app icons, numbers, circles or dots; tray icons, weather, battery, keyboard layout
-- **Dynamic island**, if you want it: the middle of the bar grows into what is going on, such as music, volume and notifications, and opens into the control center, the calendar, Wi-Fi, Bluetooth and sound. As a floating pill or hanging from the edge. Off, everything is in the classic bar
+- **Dynamic island**, if you want it: the middle of the bar grows into what is going on, such as music, volume and notifications, and opens into the control center, the calendar, Wi-Fi, Bluetooth and sound. As a floating pill or hanging from the edge, solid or as clear as you like. Off, everything is in the classic bar
 - **Dock**: icons grow under the pointer; opacity, spacing and size are yours to set
 - **Two styles**: flat with square corners, or liquid glass
 - **Wallpaper**: pictures and videos, seen on the whole screen before you choose, with search and favorites; [matugen](https://github.com/InioX/matugen) takes the colors from it
@@ -48,7 +48,7 @@ To give options, end the line with `| bash -s -- --my-hypr`, or run `~/empyrean/
 
 To look at it first, in a window and without installing the session: `Hyprland -c ~/empyrean/hyprland.lua`. `Alt+Return` opens a terminal there, `Alt+Shift+Q` closes it.
 
-**Update** with `empyrean update`, or with the button in Settings, About, which appears when there is a new release. It stops if you changed files of Empyrean yourself, and goes back to the old version if something fails. After a Hyprland update, run `session/plugin.sh` again if you use the window buttons; until then they are just not there.
+**Update** with `empyrean update`, or with the button in Settings, About, which appears when there is a new release. It stops if you changed files of Empyrean yourself (your settings do not count), and goes back to the old version if something fails. After a Hyprland update, run `session/plugin.sh` again if you use the window buttons; until then they are just not there.
 
 ## Shortcuts
 
