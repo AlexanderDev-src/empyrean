@@ -18,7 +18,10 @@ Column {
         radius: Theme.round(8)
         rest: "transparent"
         label: root.title + ", " + device.text + ", " + Lang.t("เลือกอุปกรณ์", "choose a device")
-        onClicked: Control.page = "sound"
+        onClicked: {
+            Sound.unfolded = root.node?.isSink === false ? "inputs" : "outputs";
+            Control.page = "sound";
+        }
         Caption { anchors { left: parent.left; leftMargin: 4; verticalCenter: parent.verticalCenter } text: root.title; color: Theme.light }
         Caption {
             id: device

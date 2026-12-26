@@ -4,6 +4,7 @@ Rectangle {
     id: root
     property string label
     property string icon
+    property string app // its icon instead, an id from Docked
     property real value: 0
     property real max: 1
     property real notch: 0.05 // one key press or wheel step
@@ -76,9 +77,12 @@ Rectangle {
         onWheel: event => root.step(event.angleDelta.y / 120 * root.notch)
     }
 
+    AppIcon { visible: root.app !== ""; app: root.app; sharp: 44; x: 9; anchors.verticalCenter: parent.verticalCenter; width: 22; height: 22; opacity: root.muted || root.empty ? 0.5 : 1 }
     Icon {
+        width: 20
+        height: 20
         anchors { left: parent.left; leftMargin: 10; verticalCenter: parent.verticalCenter }
-        name: root.icon
+        name: root.app ? "" : root.icon
         fill: true
         color: root.empty ? Theme.light : Theme.ink
 

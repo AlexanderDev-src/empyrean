@@ -30,6 +30,11 @@ Item {
             is("pointer: checked, and nothing for Hyprland until chosen", [Prefs.clean(item("mouse.cursor"), { theme: 'x"y', size: 24 }), Prefs.clean(item("mouse.cursor"), { theme: "macOS", size: 24.4 }), Hypr.text.includes("mouse.cursor")], [null, { theme: "macOS", size: 24 }, false]);
             is("every key is used once", new Set(Prefs.items.map(i => i.key)).size, Prefs.items.length);
             is("settings search in both languages and on the wrong layout", ["ความสูง", "height", Apps.swap("ความสูง", Apps.kedmanee, Apps.qwerty)].map(q => Prefs.search(q)[0]?.key), ["bar.height", "bar.height", "bar.height"]);
+            const sound = (id, binary, title, volume) => ({ id, name: binary, properties: { "application.process.binary": binary, "application.name": binary, "media.name": title }, audio: { volume, muted: true } });
+            const tabs = [sound(1, "xbrowser", "One", 1), sound(2, "xbrowser", "Two", 0.5)], apps = Sound.byApp([...tabs, sound(3, "aplayer", "aplayer · Song", 1)]);
+            is("sounds: one row for each app", apps.map(a => [a.name, a.sounds.map(s => Sound.title(s, a.name))]), [["aplayer", ["Song"]], ["xbrowser", ["One", "Two"]]]);
+            Sound.setLevel(tabs, 0.5);
+            is("sounds: together, keeping the difference", tabs.map(t => [t.audio.volume, t.audio.muted]), [[0.5, false], [0.25, false]]);
         },
         () => {
             const at = (d, h) => new Date(2026, 11, d, h).getTime();

@@ -22,6 +22,7 @@ A desktop for [Hyprland](https://hypr.land), drawn with [Quickshell](https://qui
 - **Calendar**: iCal links and Notion databases, with reminders before deadlines
 - **Window buttons**: close, minimize and zoom, if you want them
 - **Right click on the desktop**: Settings, and a random wallpaper from your favorites
+- **Sound**: a volume for each app, and for each of its sounds, such as the tabs of a browser; pick the speaker and microphone
 - **Cable and Wi-Fi**: Wi-Fi rests while a network cable is in use, and comes back when you unplug it
 - **Mouse pointer**: pick one from pictures of the themes you have, and its size
 - **Settings**: everything above in one window, with search
