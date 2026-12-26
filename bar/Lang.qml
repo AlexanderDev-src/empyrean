@@ -20,6 +20,10 @@ Singleton {
         return Config.get("bar.clock") === "12" ? date.toLocaleTimeString(Qt.locale("en_US"), "h:mm AP") : Qt.formatTime(date, "HH:mm");
     }
 
+    function now(date: date): string {
+        return day(date) + Qt.locale(t("th_TH", "en_GB")).toString(date, " d MMM\u2002") + time(date);
+    }
+
     IpcHandler {
         target: "lang"
         function set(code: string): string {

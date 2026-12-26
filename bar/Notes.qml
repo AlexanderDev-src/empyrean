@@ -21,6 +21,41 @@ Singleton {
         return name && name !== "notify-send" ? name : Lang.t("ระบบ", "System");
     }
 
+    function glyph(note) { return Apps.glyph(appName(note)) || Apps.glyph(note?.desktopEntry ?? "") || "bell"; }
+
+    // Where its picture may be, best first: its own, then the icon of the app when we have no sign for that.
+    function pictures(note) {
+        const known = glyph(note) !== "bell";
+        return [note?.image, known ? "" : note?.appIcon, known ? "" : DesktopEntries.heuristicLookup(note?.desktopEntry || appName(note))?.icon].filter(s => s);
+    }
+
+    function dayName(date, now) {
+        const start = d => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+        const ago = Math.round((start(now) - start(date)) / 86400000);
+        if (ago <= 0)
+            return Lang.t("วันนี้", "Today");
+        if (ago === 1)
+            return Lang.t("เมื่อวาน", "Yesterday");
+        return Qt.locale(Lang.t("th_TH", "en_GB")).toString(date, "d MMMM");
+    }
+
+    // [{ day, apps: [{ key, app, notes }] }], newest first
+    function byDay(now) {
+        const out = [];
+        for (const note of all) {
+            const day = dayName(new Date(times[note.id]), now);
+            let d = out.find(x => x.day === day);
+            if (!d)
+                out.push(d = { day, apps: [] });
+            const app = appName(note);
+            let a = d.apps.find(x => x.app === app);
+            if (!a)
+                d.apps.push(a = { key: day + " " + app, app, notes: [] });
+            a.notes.push(note);
+        }
+        return out;
+    }
+
     function markSeen() {
         seenAt = Date.now();
         popups = [];
@@ -58,7 +93,7 @@ Singleton {
 
         onNotification: note => {
             root.times[note.id] = Date.now();
-            const reading = Control.open && Control.page === "notifications";
+            const reading = (Control.open && Control.page === "notifications") || Island.page === "notes";
             const quiet = reading || note.lastGeneration || (root.dnd && note.urgency !== NotificationUrgency.Critical);
             if (quiet && note.transient)
                 return; // untracked, so it is dropped

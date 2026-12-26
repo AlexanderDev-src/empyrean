@@ -6,10 +6,10 @@ import Quickshell.Wayland
 PanelWindow {
     id: window
     readonly property bool sound: Osd.kind === "sound"
-    readonly property bool muted: sound && Osd.muted
-    readonly property int percent: sound ? Osd.sound : Osd.light
-    readonly property bool boosted: percent > 100
-    readonly property real scale: boosted ? 150 : 100
+    readonly property bool muted: Osd.off
+    readonly property int percent: Osd.percent
+    readonly property bool boosted: Osd.boosted
+    readonly property real scale: Osd.scale
 
     WlrLayershell.namespace: "empyrean-panel"
     WlrLayershell.layer: WlrLayer.Overlay
@@ -55,7 +55,7 @@ PanelWindow {
             id: icon
             anchors { left: parent.left; leftMargin: 18; verticalCenter: parent.verticalCenter }
             fill: true
-            name: !window.sound ? "sun" : window.muted || window.percent === 0 ? "speaker-x" : window.percent < 34 ? "speaker-low" : "speaker-high"
+            name: Osd.icon
         }
 
         Rectangle {
@@ -90,7 +90,7 @@ PanelWindow {
             anchors { right: parent.right; rightMargin: 18; verticalCenter: parent.verticalCenter }
             width: 40
             horizontalAlignment: Text.AlignRight
-            text: window.muted ? Lang.t("ปิด", "Off") : window.percent + "%"
+            text: Osd.text
         }
     }
 }

@@ -29,6 +29,13 @@ Singleton {
                     stepper("bar.height", ["ความสูง Bar", "Bar height"], 42, 32, 56, 2, pixels),
                     slider("bar.opacity", ["ความทึบ Bar", "Bar opacity"], () => glass ? 24 : 58, 0, 100, percent),
                     choice("bar.clock", ["รูปแบบเวลา", "Clock"], "24", [["24", ["24 ชม.", "24 h"]], ["12", ["12 ชม.", "12 h"]]]) ] },
+                { title: ["ตรงกลาง", "Middle"], items: [
+                    toggle("island.on", ["Dynamic island", "Dynamic island"], false, { hint: ["เวลาและอากาศอยู่ในเม็ดที่ขยับได้ ปิดไว้จะเป็น Bar แบบเดิม", "The time and weather in a shape that moves. Off is the classic bar"], describe: v => v && !Island.shown ? Lang.t("ยังเปิดไม่ได้ ลองรัน install.sh อีกครั้ง", "It does not start. Run install.sh again") : "" }) ] },
+                { when: () => Config.get("island.on"), items: [
+                    choice("island.shape", ["ทรง", "Shape"], "pill", [["pill", ["เม็ดยาลอย", "Floating pill"]], ["notch", ["ติดขอบจอ", "Hanging from the edge"]]]),
+                    choice("island.corners", ["มุม", "Corners"], "round", [["round", ["โค้ง", "Round"]], ["square", ["เหลี่ยม", "Square"]]]),
+                    toggle("island.music", ["แสดงเพลงที่เล่นอยู่", "Show the music that plays"], true),
+                    toggle("island.notes", ["แจ้งเตือนเด้งใน island", "Notifications pop out of it"], true, { hint: ["ปิดแล้วจะเด้งที่มุมจอเหมือนเดิม", "Off, they pop up at the edge of the screen as before"] }) ] },
                 { title: ["เวิร์กสเปซ", "Workspaces"], below: "BarPreview.qml", items: [
                     choice("bar.spaces", ["แสดงเป็น", "Shown as"], "icons", [["icons", ["ไอคอนแอป", "App icons"]], ["numbers", ["ตัวเลข", "Numbers"]], ["circles", ["วงกลม", "Circles"]], ["dots", ["จุด", "Dots"]]]),
                     stepper("bar.workspaces", ["จำนวน", "How many"], 6, 1, 10, 1, v => "" + v) ] },

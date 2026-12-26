@@ -14,7 +14,7 @@ Item {
         rest: "transparent"
         icon: "arrow-left"
         label: Lang.t("กลับไปศูนย์ควบคุม", "Back to control center")
-        onClicked: Control.page = "home"
+        onClicked: Control.show("home", Control.bar)
     }
     Label {
         anchors { left: back.right; leftMargin: 4; verticalCenter: parent.verticalCenter }

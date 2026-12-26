@@ -13,13 +13,10 @@ Item {
     readonly property string app: Notes.appName(note)
     implicitHeight: Math.max(mark, text.height)
 
-    readonly property string glyph: Apps.glyph(app) || Apps.glyph(note?.desktopEntry ?? "") || "bell"
+    readonly property string glyph: Notes.glyph(note)
     // Local pictures only. A notification must not be able to make the shell fetch a web address.
     readonly property string picture: {
-        const sources = [note?.image, glyph === "bell" ? note?.appIcon : "", glyph === "bell" ? DesktopEntries.heuristicLookup(note?.desktopEntry || app)?.icon : ""];
-        for (const s of sources) {
-            if (!s)
-                continue;
+        for (const s of Notes.pictures(note)) {
             if (s.startsWith("image://") || s.startsWith("file:///"))
                 return s;
             if (s.startsWith("/"))
