@@ -91,6 +91,7 @@ Singleton {
             { id: "net", icon: "wifi-high", label: ["เครือข่าย", "Network"], groups: [
                 { title: ["Wi-Fi", "Wi-Fi"], items: [
                     toggle("wifi.enabled", ["Wi-Fi", "Wi-Fi"], false, { get: () => Net.enabled, set: v => Net.setEnabled(v) }),
+                    toggle("wifi.cable", ["ปิด Wi-Fi ตอนเสียบสาย LAN", "Off while a cable is in use"], true, { hint: ["ถอดสายแล้วเปิดคืนให้", "It comes back when you unplug the cable"] }),
                     button("wifi.list", ["เครือข่ายทั้งหมด", "All networks"], ["เปิดรายการ", "Open list"], () => Control.show("wifi")) ] },
                 { title: ["บลูทูธ", "Bluetooth"], items: [
                     toggle("bt.enabled", ["บลูทูธ", "Bluetooth"], false, { get: () => Bt.enabled, set: v => Bt.setEnabled(v) }),

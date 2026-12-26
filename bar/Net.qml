@@ -11,13 +11,11 @@ Singleton {
     readonly property var active: networks.find(n => n.connected) ?? null
     readonly property bool enabled: Networking.wifiEnabled
     readonly property bool portal: Networking.connectivity === NetworkConnectivity.Portal
-    readonly property string icon: {
-        if (Networking.devices.values.length === 0)
-            return ""; // still loading
-        if (active)
-            return levelIcon(active);
-        return Networking.devices.values.some(d => d.connected && d.type === DeviceType.Wired) ? "globe" : "wifi-slash";
-    }
+    readonly property bool loaded: Networking.devices.values.length > 0
+    // Containers and virtual machines have "cables" of their own, which do not count.
+    readonly property bool cable: Networking.devices.values.some(d => d.connected && d.type === DeviceType.Wired && !/^(veth|vnet|docker|br-|virbr|tap)/.test(d.name))
+    // The cable first: it is what the computer uses when it has both.
+    readonly property string icon: !loaded ? "" : cable ? "network" : active ? levelIcon(active) : "wifi-slash"
 
     property var joining: null
     property var previous: null

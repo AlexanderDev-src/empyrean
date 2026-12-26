@@ -92,5 +92,7 @@ ShellRoot {
     }
 
     Idle {}
+    // Not in the lab, which has the real network.
+    LazyLoader { active: !Quickshell.env("EMPYREAN_LAB"); Cable {} }
     Reminders {}
 }

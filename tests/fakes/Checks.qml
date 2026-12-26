@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell.Networking
 Item {
     property int i: 0
+    Cable { id: wires; settle: 100 }
     property int bad: 0
     function is(what, got, want) { const ok = JSON.stringify(got) === JSON.stringify(want); if (!ok) bad++; console.log((ok ? "PASS " : "FAIL ") + what + (ok ? "" : " got " + JSON.stringify(got) + " want " + JSON.stringify(want))) }
     readonly property var n: MockNet.nets
@@ -83,6 +84,13 @@ Item {
         () => { is("no answer: gives up by itself", [Net.failed === n[4], Net.wrongPassword, Net.joining], [true, false, null]); calls(); Bt.start(d[0]) },
         () => { is("pair then connect and trust", [calls(), d[0].connected, d[0].trusted, Bt.busy], [["Speaker.pair", "Speaker.connect"], true, true, null]); Bt.start(d[2]) },
         () => { is("paired device connects without pairing", [calls(), d[2].connected], [["Mouse.connect"], true]); Bt.start(d[3]) },
+        () => { is("no cable, although a container has one", [Net.cable, Net.icon], [false, "wifi-high"]); MockNet.wire.connected = true },
+        () => { is("a cable: Wi-Fi rests, and the icon changes", [MockNet.wifiEnabled, wires.resting, Net.icon], [false, true, "network"]); MockNet.wire.connected = false },
+        () => { is("unplugged: Wi-Fi is back", [MockNet.wifiEnabled, wires.resting], [true, false]); MockNet.wire.connected = true },
+        () => { Net.setEnabled(true); is("turned on by hand: it stays on", [MockNet.wifiEnabled, wires.resting], [true, false]); MockNet.wire.connected = false },
+        () => { Net.setEnabled(false); MockNet.wire.connected = true },
+        () => { MockNet.wire.connected = false; is("turned off by hand before: it stays off", [MockNet.wifiEnabled, wires.resting], [false, false]); Net.setEnabled(true); Config.set("wifi.cable", false); MockNet.wire.connected = true },
+        () => { is("only when wanted", MockNet.wifiEnabled, true); Config.set("wifi.cable", true); is("asked for while plugged in", MockNet.wifiEnabled, false); Config.set("wifi.cable", false); is("and taken back", MockNet.wifiEnabled, true); MockNet.wire.connected = false; Config.set("wifi.cable", true) },
         () => { is("paired device that does not answer", [Bt.failed === d[3], Bt.busy], [true, null]); calls(); Bt.start(d[1]) }, null, null,
         () => { is("pairing refused", [Bt.failed === d[1], Bt.busy, d[1].paired], [true, null, false]); console.log("DONE failures=" + bad) }
     ]

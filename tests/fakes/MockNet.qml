@@ -13,5 +13,8 @@ Singleton {
         FakeNetwork { name: "eduroam"; security: WifiSecurityType.Wpa2Eap },
         FakeNetwork { name: "Dorm Hotspot"; security: WifiSecurityType.Open }]
     property QtObject dev: QtObject { property int type: DeviceType.Wifi; property string name: "none"; property bool connected: true; property bool scannerEnabled: false; property QtObject networks: QtObject { property var values: nets } }
-    property QtObject devices: QtObject { property var values: [dev] }
+    component Wire: QtObject { property int type: DeviceType.Wired; property string name; property bool connected: false }
+    property QtObject wire: Wire { name: "eno1" }
+    property QtObject container: Wire { name: "veth12ab"; connected: true }
+    property QtObject devices: QtObject { property var values: [dev, wire, container] }
 }

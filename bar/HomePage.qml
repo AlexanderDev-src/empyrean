@@ -34,7 +34,7 @@ Column {
         BigTile {
             label: "Wi-Fi"
             icon: Net.enabled ? "wifi-high" : "wifi-slash"
-            detail: !Net.wifi ? Lang.t("ไม่มีในเครื่องนี้", "Not available") : !Net.enabled ? Lang.t("ปิดอยู่", "Off") : Net.joining ? Lang.t("กำลังเชื่อมต่อ", "Connecting") : Net.active?.name ?? Lang.t("ยังไม่ได้ต่อ", "Not connected")
+            detail: !Net.wifi ? Lang.t("ไม่มีในเครื่องนี้", "Not available") : !Net.enabled ? (Net.cable ? Lang.t("ใช้สาย LAN อยู่", "Using the cable") : Lang.t("ปิดอยู่", "Off")) : Net.joining ? Lang.t("กำลังเชื่อมต่อ", "Connecting") : Net.active?.name ?? Lang.t("ยังไม่ได้ต่อ", "Not connected")
             lit: Net.wifi !== null && Net.enabled
             enabled: Net.wifi !== null
             openLabel: Lang.t("ดูรายการ Wi-Fi", "Show Wi-Fi networks")

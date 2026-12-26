@@ -4,7 +4,7 @@ Text {
     property string name
     property bool fill: false
     readonly property var glyphs: ({
-        "wifi-high": "\ue4ea", "wifi-medium": "\ue4ee", "wifi-low": "\ue4ec", "wifi-slash": "\ue4f2", "globe": "\ue288",
+        "wifi-high": "\ue4ea", "wifi-medium": "\ue4ee", "wifi-low": "\ue4ec", "wifi-slash": "\ue4f2", "globe": "\ue288", "network": "\uedde",
         "bluetooth": "\ue0da", "bluetooth-slash": "\ue0de",
         "speaker-high": "\ue44a", "speaker-low": "\ue44c", "speaker-x": "\ue45c", "headphones": "\ue2a6",
         "microphone": "\ue326", "microphone-slash": "\ue328", "sun": "\ue472", "moon": "\ue330", "moon-stars": "\ue58e", "leaf": "\ue2da", "bell-slash": "\ue0d4", "bell": "\ue0ce", "warning": "\ue4e0",
