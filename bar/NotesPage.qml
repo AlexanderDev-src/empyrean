@@ -5,41 +5,16 @@ Column {
     id: root
     property var expanded: ({}) // "day app" -> true
     readonly property int room: (Control.bar?.screen?.height ?? 720) - 160
-    // [{ day, apps: [{ key, app, notes }] }], newest first
     property var days: []
     readonly property var source: [Notes.all, Lang.english, clock.date]
     // callLater folds a burst, such as "clear all", into one rebuild. One per note cost 80 MB.
     onSourceChanged: Qt.callLater(rebuild)
 
-    function rebuild() {
-        const out = [];
-        for (const note of Notes.all) {
-            const day = dayName(new Date(Notes.times[note.id]));
-            let d = out.find(x => x.day === day);
-            if (!d)
-                out.push(d = { day, apps: [] });
-            const app = Notes.appName(note);
-            let a = d.apps.find(x => x.app === app);
-            if (!a)
-                d.apps.push(a = { key: day + " " + app, app, notes: [] });
-            a.notes.push(note);
-        }
-        days = out;
-    }
+    function rebuild() { days = Notes.byDay(clock.date); }
     spacing: 10
     Component.onCompleted: { rebuild(); Notes.markSeen(); }
 
     SystemClock { id: clock; precision: SystemClock.Hours }
-
-    function dayName(date) {
-        const start = d => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
-        const ago = Math.round((start(clock.date) - start(date)) / 86400000);
-        if (ago <= 0)
-            return Lang.t("วันนี้", "Today");
-        if (ago === 1)
-            return Lang.t("เมื่อวาน", "Yesterday");
-        return Qt.locale(Lang.t("th_TH", "en_GB")).toString(date, "d MMMM");
-    }
 
     Item {
         width: parent.width

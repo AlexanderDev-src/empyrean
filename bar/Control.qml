@@ -16,14 +16,27 @@ Singleton {
     function here() { return bars.find(b => b.monitor === Hyprland.focusedMonitor) ?? bars[0] ?? null; }
 
     // "from" is that bar. Without one, such as from a command, it is the one on the screen in use.
+    // With the island, all of these are pages of that, and the panel stays closed.
+    readonly property var pages: Island.shown ? ({ home: "menu", notifications: "notes", wifi: "wifi", bluetooth: "bluetooth", sound: "sound" }) : ({})
+    function close() {
+        open = false;
+        Island.close();
+    }
     function show(name, from) {
         bar = from ?? here();
+        if (pages[name]) {
+            open = false;
+            Island.show(pages[name], bar.screen.name);
+            return;
+        }
         page = name;
         alive = true;
         open = true;
     }
 
     function toggle(name, from) {
+        if (pages[name] && Island.page === pages[name])
+            return Island.close();
         const sameKind = (page === "notifications") === (name === "notifications");
         if (open && sameKind && (from ?? here()) === bar)
             open = false;
@@ -42,6 +55,6 @@ Singleton {
         }
         function close(): void { root.open = false; }
         // Another page while it is open goes to that page.
-        function toggle(page: string): string { if (!root.open || root.page !== page) return open(page); close(); return ""; }
+        function toggle(page: string): string { if (root.pages[page]) { root.toggle(page); return page; } if (!root.open || root.page !== page) return open(page); close(); return ""; }
     }
 }

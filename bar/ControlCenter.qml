@@ -68,7 +68,7 @@ PanelWindow {
                 else if (Control.page === "home" || window.notes)
                     Control.open = false;
                 else
-                    Control.page = "home";
+                    Control.show("home", Control.bar);
             }
 
             NumberAnimation { id: enter; target: page; property: "opacity"; from: 0; to: 1; duration: 200; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.easeOpen }

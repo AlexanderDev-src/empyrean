@@ -100,7 +100,7 @@ Singleton {
     }
 
     // The month also changes when the shell starts, with no calendar on screen.
-    function follow() { if (alive || Control.alive) load(); }
+    function follow() { if (alive || Control.alive || Island.page === "today") load(); }
 
     // Uses what it has for 10 minutes. Without a calendar on screen only Reminders.qml calls this.
     function load(force, which = month) {

@@ -7,3 +7,6 @@
 /cable.json
 /hyprland-settings.lua
 /calendar/node_modules/
+/island/target/
+/island/empyrean-island
+/island/.empyrean-island.*

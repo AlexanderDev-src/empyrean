@@ -50,7 +50,7 @@ ShellRoot {
     }
 
     Variants {
-        model: Notes.popups.length > 0 ? Quickshell.screens : []
+        model: Notes.popups.length > 0 && !Island.tells ? Quickshell.screens : []
 
         NotePopups {
             required property ShellScreen modelData
@@ -69,7 +69,7 @@ ShellRoot {
     }
 
     Variants {
-        model: Osd.alive ? Quickshell.screens : []
+        model: Osd.alive && (!Island.shown || Island.busy) ? Quickshell.screens : [] // the island shows it otherwise
 
         OsdWindow {
             required property ShellScreen modelData

@@ -22,6 +22,24 @@ PanelWindow {
 
     SystemClock { id: clock; precision: SystemClock.Minutes }
 
+    // Pictures that came inside a notification, saved where the island can read them.
+    Repeater {
+        model: ScriptModel { values: bar.main && Island.shown ? Notes.all.filter(n => (n.image ?? "").startsWith("image://qs")) : [] }
+        Image {
+            required property var modelData
+            x: -100
+            width: 72
+            height: 72
+            source: modelData?.image ?? ""
+            sourceSize: Qt.size(72, 72)
+            fillMode: Image.PreserveAspectFit
+            onStatusChanged: if (status === Image.Ready) {
+                const id = modelData.id;
+                grabToImage(shot => Island.keep(id, shot));
+            }
+        }
+    }
+
     Row {
         anchors { left: parent.left; leftMargin: 6; verticalCenter: parent.verticalCenter }
         spacing: 14
@@ -49,6 +67,7 @@ PanelWindow {
     }
 
     Press {
+        visible: !Island.shown
         anchors.centerIn: parent
         width: middle.implicitWidth + 24
         height: 30
@@ -64,9 +83,7 @@ PanelWindow {
             Label {
                 id: time
                 anchors.verticalCenter: parent.verticalCenter
-                text: Lang.day(clock.date)
-                    + Qt.locale(Lang.t("th_TH", "en_GB")).toString(clock.date, " d MMM\u2002")
-                    + Lang.time(clock.date)
+                text: Lang.now(clock.date)
             }
             Item { visible: Weather.ready; width: 2; height: 1 }
             Icon { visible: Weather.ready; anchors.verticalCenter: parent.verticalCenter; name: Weather.now?.icon ?? ""; font.pixelSize: 18 }

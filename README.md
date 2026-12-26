@@ -15,6 +15,7 @@ A desktop for [Hyprland](https://hypr.land), drawn with [Quickshell](https://qui
 ## What is in it
 
 - **Bar**: workspaces as app icons, numbers, circles or dots; tray icons, weather, battery, keyboard layout
+- **Dynamic island**, if you want it: the middle of the bar grows into what is going on, such as music, volume and notifications, and opens into the control center, the calendar, Wi-Fi, Bluetooth and sound. As a floating pill or hanging from the edge. Off, everything is in the classic bar
 - **Dock**: icons grow under the pointer; opacity, spacing and size are yours to set
 - **Two styles**: flat with square corners, or liquid glass
 - **Wallpaper**: pictures and videos, with favorites; [matugen](https://github.com/InioX/matugen) takes the colors from it
@@ -79,7 +80,7 @@ hl.bind("SUPER + W", hl.dsp.exec_cmd("firefox"))
 - **Calendar**: put your links, one per line, in `~/.local/state/empyrean/calendar/links.json` as `{"urls": "https://...ics\nnotion:https://..."}`. Notion also needs an integration secret in `notion-token` beside it. Both are secrets: `chmod 600` them.
 - **Colors for other apps**: an executable `~/.config/empyrean/on-wallpaper` is run with the picture each time it changes.
 
-The weather comes from [Open-Meteo](https://open-meteo.com), once you choose a city. Once a day Empyrean asks GitHub for the newest release; Settings, About turns that off. Nothing else is sent anywhere.
+The weather comes from [Open-Meteo](https://open-meteo.com), once you choose a city. Once a day Empyrean asks GitHub for the newest release; Settings, About turns that off. The island shows the cover of a song, and gets it from the web when that is where your player says it is. Nothing else is sent anywhere.
 
 ## If something goes wrong
 
@@ -90,7 +91,7 @@ The weather comes from [Open-Meteo](https://open-meteo.com), once you choose a c
 
 ## ภาษาไทย
 
-เดสก์ท็อปสำหรับ Hyprland มี Bar, Dock, Launcher, ศูนย์ควบคุม, ปฏิทิน, หน้าตั้งค่า และหน้าล็อก เลือกได้ทั้งแบบเรียบและ liquid glass สีเปลี่ยนตามวอลเปเปอร์ ใช้ได้ทั้งภาษาไทยและอังกฤษ
+เดสก์ท็อปสำหรับ Hyprland มี Bar, Dock, Launcher, ศูนย์ควบคุม, ปฏิทิน, หน้าตั้งค่า และหน้าล็อก มี dynamic island ให้เปิดใช้ได้ เลือกได้ทั้งแบบเรียบและ liquid glass สีเปลี่ยนตามวอลเปเปอร์ ใช้ได้ทั้งภาษาไทยและอังกฤษ
 
 ต้องใช้ Arch Linux กับ Hyprland 0.57 ขึ้นไป
 
