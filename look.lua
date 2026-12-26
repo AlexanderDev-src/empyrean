@@ -121,8 +121,10 @@ hl.animation({ leaf = "workspaces", enabled = true, speed = 3.2 * pace, bezier =
 
 -- Blur goes where something is drawn at least this opaque. 0.5 keeps it off shadows, which never go
 -- above 0.46; what is meant to be clearer than that is drawn without a shadow.
+-- What is fully clear gets none, only its menus do: Hyprland works on it for the whole strip, seen or not.
 local function blurred(name, from)
-  hl.layer_rule({ name = "empyrean-" .. name, match = { namespace = "^empyrean-" .. name .. "$" }, blur = true, blur_popups = true, ignore_alpha = from })
+  local seen = (set[name .. ".opacity"] or 100) > 0
+  hl.layer_rule({ name = "empyrean-" .. name, match = { namespace = "^empyrean-" .. name .. "$" }, blur = seen, blur_popups = true, ignore_alpha = from })
 end
 blurred("bar", 0.02)
 blurred("panel", glass and 0.05 or 0.5)

@@ -27,7 +27,7 @@ Singleton {
             { id: "bar", icon: "align-top", label: ["Bar", "Bar"], groups: [
                 { title: ["หน้าตา", "Look"], items: [
                     stepper("bar.height", ["ความสูง Bar", "Bar height"], 42, 32, 56, 2, pixels),
-                    slider("bar.opacity", ["ความทึบ Bar", "Bar opacity"], () => glass ? 24 : 58, 0, 100, percent),
+                    slider("bar.opacity", ["ความทึบ Bar", "Bar opacity"], () => glass ? 24 : 58, 0, 100, percent, { hypr: true }),
                     choice("bar.clock", ["รูปแบบเวลา", "Clock"], "24", [["24", ["24 ชม.", "24 h"]], ["12", ["12 ชม.", "12 h"]]]) ] },
                 { title: ["ตรงกลาง", "Middle"], items: [
                     toggle("island.on", ["Dynamic island", "Dynamic island"], false, { hint: ["เวลาและอากาศอยู่ในเม็ดที่ขยับได้ ปิดไว้จะเป็น Bar แบบเดิม", "The time and weather in a shape that moves. Off is the classic bar"], describe: v => v && !Island.shown ? Lang.t("ยังเปิดไม่ได้ ลองรัน install.sh อีกครั้ง", "It does not start. Run install.sh again") : "" }) ] },
