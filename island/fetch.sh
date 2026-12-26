@@ -9,6 +9,8 @@ read -r tag sum < "$here/release"
 
 right() { [ "$(sha256sum < "$1" | cut -d' ' -f1)" = "$sum" ]; }
 if [ -x "$to" ] && right "$to"; then echo "There already."; exit 0; fi
+# build.sh notes what it made, and which release was the newest then.
+if [ -x "$to" ] && [ "$(cat "$here/.built" 2> /dev/null)" = "$tag $sum $(sha256sum < "$to" | cut -d' ' -f1)" ]; then echo "Built here, so it stays until the next release."; exit 0; fi
 
 new=$(mktemp "$here/.empyrean-island.XXXXXX") && trap 'rm -f "$new"' EXIT || exit 1
 if [ "$(uname -m)" != x86_64 ]; then

@@ -21,7 +21,12 @@ is "another file is not taken" "$(fetch) $(have)" "1 two"
 is "and never run" "$(ls "$tmp/ran" 2> /dev/null)" ""
 is "then it tries to build" "$(cat "$tmp/built")" built
 offer four false; name; is "one that does not start is not taken" "$(fetch) $(have)" "1 two"
-rm -r "$page"; is "no network" "$(fetch) $(have)" "1 two"
+cp "$lab/island/build.sh" "$me/real-build.sh"; sed -i 's/^cargo build.*/:/' "$me/real-build.sh"; mkdir -p "$me/target/release"
+printf '#!/bin/sh\necho pretend\n# mine\n' > "$me/target/release/empyrean-island"; printf '#!/bin/sh\n' > "$tmp/bin/rustc"; chmod +x "$tmp/bin/rustc"
+offer five true; name; "$me/real-build.sh" > /dev/null
+is "one built here stays" "$(fetch) $(have)" "0 mine"
+offer six true; name; is "until the next release" "$(fetch) $(have)" "0 six"
+rm -r "$page"; is "no network" "$(echo "v2 none" > "$me/release"; fetch) $(have)" "1 six"
 is "nothing left lying around" "$(find "$me" -name '.empyrean-island*')" ""
 echo "DONE failures=$failures"
 [ "$failures" = 0 ]

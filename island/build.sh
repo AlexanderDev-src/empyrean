@@ -12,4 +12,5 @@ cargo build --release --locked --quiet
 install -m 755 target/release/empyrean-island .empyrean-island.new
 mv -f .empyrean-island.new empyrean-island # in one step: the old one may be running
 echo "Built $(./empyrean-island --version)."
+echo "$(cat release) $(sha256sum < empyrean-island | cut -d' ' -f1)" > .built # so that fetch.sh leaves it alone
 [ -z "$1" ] || { echo "$1 $(sha256sum < empyrean-island | cut -d' ' -f1)" > release; cat release; }

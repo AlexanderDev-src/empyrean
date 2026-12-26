@@ -12,6 +12,8 @@ at() { cat "$me/file"; }
 git init -q -b main "$hub"; cp "$lab/update.sh" "$hub/"
 # shellcheck disable=SC2016
 printf '#!/bin/sh\n[ ! -e "$HOME/no-install" ]\n' > "$hub/install.sh"; chmod +x "$hub/install.sh"
+# The island is not in git. This one only notes for which version it was fetched.
+mkdir "$hub/island"; printf '#!/bin/sh\ncp "$(dirname "$0")/../file" "$HOME/island-for"\n' > "$hub/island/fetch.sh"; chmod +x "$hub/island/fetch.sh"
 release v0.2.0-beta tag; git clone -q "$hub" "$me"
 
 is "version" "$("$me/update.sh" version)" "0.2.0 beta"
@@ -24,6 +26,7 @@ is "told once" "$("$me/update.sh" check)" "v0.10.0-beta"
 echo mine > "$me/file"; "$me/update.sh" > /dev/null 2>&1; is "changed files stop it" "$? $(at)" "1 mine"
 git -C "$me" checkout -q -- file; touch "$HOME/no-install"
 "$me/update.sh" > /dev/null 2>&1; is "back to the old one when installing fails" "$? $(at) $("$me/update.sh" version)" "1 v0.2.0-beta 0.2.0 beta"
+is "and the island goes back with it" "$(cat "$HOME/island-for")" v0.2.0-beta
 rm "$HOME/no-install"; echo keep > "$me/settings.json"
 "$me/update.sh" > /dev/null 2>&1; is "updates to the release, not past it" "$? $(at)" "0 v0.10.0-beta"
 is "your own files stay" "$(cat "$me/settings.json")" keep

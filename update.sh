@@ -42,6 +42,7 @@ To keep your changes, commit them. To drop them: git -C $root checkout -- ."
   git merge -q --ff-only "$tag" 2> /dev/null || fail "This copy has commits of its own, so it was left alone. Merge $tag yourself."
   if ! ./install.sh; then
     git reset -q --hard "$old" # nothing of yours is lost: there were no changes, see above
+    [ ! -x island/fetch.sh ] || island/fetch.sh > /dev/null 2>&1 # git does not hold the island, and it has to fit the shell
     fail "That did not work, so you are back on $(version). Everything works as before."
   fi
 
