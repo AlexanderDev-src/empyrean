@@ -371,6 +371,7 @@ pub struct Look {
     pub bar: f64,  // height of the bar, px
     pub pace: f64, // 1 normal, less is faster, 0 no motion
     pub ink: String,
+    pub opacity: f64, // of the ink behind everything
     pub light: String,
     pub muted: String,
     pub accent: String,
@@ -549,7 +550,7 @@ mod tests {
 
     #[test]
     fn reads_what_the_shell_sends() {
-        let line = r##"{"text":"อา. 27 ธ.ค.","time":"13:10","tabs":{"menu":"a","today":"b","player":"c","notes":"d"},"menu":null,"today":null,"notes":null,"list":null,"sound":null,"popups":[],"level":null,"music":{"title":"a","artist":"","art":"","playing":true,"position":1.5,"length":60,"back":true,"next":true,"seek":true},"muted":"#d8c2bf","accent":"#ffb4ab","accentText":"#2b130b","icon":"","degrees":"25°","label":"x","shape":"notch","round":false,"bar":34,"pace":0.5,"ink":"#1a1110","light":"#f1dedc"}"##;
+        let line = r##"{"text":"อา. 27 ธ.ค.","time":"13:10","tabs":{"menu":"a","today":"b","player":"c","notes":"d"},"menu":null,"today":null,"notes":null,"list":null,"sound":null,"popups":[],"level":null,"music":{"title":"a","artist":"","art":"","playing":true,"position":1.5,"length":60,"back":true,"next":true,"seek":true},"muted":"#d8c2bf","accent":"#ffb4ab","accentText":"#2b130b","icon":"","degrees":"25°","label":"x","shape":"notch","round":false,"bar":34,"pace":0.5,"ink":"#1a1110","opacity":0.4,"light":"#f1dedc"}"##;
         let Line::Look(look) = serde_json::from_str(line).unwrap() else { panic!("not a look") };
         assert_eq!((look.shape, look.bar), (Shape::Notch, 34.0));
         assert_eq!(look.music.unwrap().length, 60.0);

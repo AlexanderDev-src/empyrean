@@ -120,7 +120,7 @@ PanelWindow {
             height: window.size + 22
             radius: Theme.round(22)
             color: Theme.glassDock
-            border { width: 1; color: Theme.line }
+            border { width: Config.get("dock.opacity") > 0 ? 1 : 0; color: Theme.line }
             Accessible.role: Accessible.ToolBar
             Accessible.name: "Dock"
         }

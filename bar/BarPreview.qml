@@ -24,7 +24,7 @@ ClippingRectangle {
         color: Theme.glassBar
         enabled: false
 
-        Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Theme.line }
+        Rectangle { visible: Config.get("bar.opacity") > 0; anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Theme.line }
         SystemClock { id: clock; precision: SystemClock.Minutes }
         Workspaces { x: 6; anchors.verticalCenter: parent.verticalCenter; monitor: Hyprland.monitorFor(root.QsWindow.window?.screen ?? null) }
         Label { anchors { right: parent.right; rightMargin: 18; verticalCenter: parent.verticalCenter } text: Lang.time(clock.date) }

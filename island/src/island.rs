@@ -3,7 +3,7 @@ use crate::{
     parts::Say,
     shape::{self, Face, Look, Page, Size, Spring},
 };
-use gtk4::{self as gtk, cairo, gdk, glib, graphene, gsk, prelude::*, subclass::prelude::*};
+use gtk4::{self as gtk, cairo, glib, graphene, gsk, prelude::*, subclass::prelude::*};
 use std::{
     cell::{Cell, OnceCell, RefCell},
     rc::Rc,
@@ -21,7 +21,8 @@ mod imp {
         pub page: Cell<Option<Page>>,
         pub say: OnceCell<Box<dyn Fn(&str)>>,
         pub look: RefCell<Look>,
-        pub ink: Cell<Option<gdk::RGBA>>,
+        pub known: Cell<bool>, // there is a look
+        pub ground: OnceCell<gtk::Box>, // what everything lies on. A widget, as only CSS can ask for blur behind it
         pub hover: Cell<bool>,
         pub forced: Cell<Option<Size>>, // for --bench
         pub width: Cell<Spring>,
@@ -49,6 +50,10 @@ mod imp {
                     island.act(what);
                 }
             });
+            let ground = gtk::Box::default();
+            ground.add_css_class("ground");
+            ground.set_parent(&*self.obj());
+            let _ = self.ground.set(ground);
             let _ = self.faces.set(Faces::new(&say));
             for face in self.faces().all() {
                 face.set_visible(false);
@@ -74,6 +79,7 @@ mod imp {
 
         fn dispose(&self) {
             self.faces().all().iter().for_each(|face| face.unparent());
+            self.ground().unparent();
         }
     }
 
@@ -86,14 +92,20 @@ mod imp {
                 + (self.height.get().at as f32 - natural.height() as f32) / 2.0;
             let place = gsk::Transform::new().translate(&graphene::Point::new(x, y));
             content.allocate(natural.width(), natural.height(), -1, Some(place));
-            self.take_clicks(self.outline(width as f32));
+            let outline = self.outline(width as f32);
+            let area = outline.bounds();
+            let place = gsk::Transform::new().translate(&area.top_left());
+            self.ground().measure(gtk::Orientation::Horizontal, -1); // GTK wants to be asked first
+            self.ground().allocate(area.width().round() as i32, area.height().round() as i32, -1, Some(place));
+            self.take_clicks(outline);
         }
 
         fn snapshot(&self, snapshot: &gtk::Snapshot) {
-            let Some(ink) = self.ink.get() else { return };
-            let outline = self.outline(self.obj().width() as f32);
-            snapshot.push_rounded_clip(&outline);
-            snapshot.append_color(&ink, outline.bounds());
+            if !self.known.get() {
+                return;
+            }
+            snapshot.push_rounded_clip(&self.outline(self.obj().width() as f32));
+            self.obj().snapshot_child(self.ground(), snapshot);
             self.obj().snapshot_child(self.faces().of(self.face.get()), snapshot);
             snapshot.pop();
         }
@@ -102,6 +114,10 @@ mod imp {
     impl Island {
         pub fn faces(&self) -> &Faces {
             self.faces.get().expect("made in constructed")
+        }
+
+        fn ground(&self) -> &gtk::Box {
+            self.ground.get().expect("made in constructed")
         }
 
         fn listen_for_clicks(&self) {
@@ -301,7 +317,7 @@ impl Island {
 
     pub fn show(&self, look: &Look) {
         let this = self.imp();
-        let first = this.ink.replace(gdk::RGBA::parse(look.ink.as_str()).ok()).is_none();
+        let first = !this.known.replace(true);
         this.faces().fill(look);
         self.update_property(&[gtk::accessible::Property::Label(&look.label)]);
         this.look.replace(look.clone());

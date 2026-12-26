@@ -18,7 +18,7 @@ PanelWindow {
     Component.onDestruction: Control.bars = Control.bars.filter(b => b !== bar)
     color: Theme.glassBar
 
-    Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Theme.line }
+    Rectangle { visible: Config.get("bar.opacity") > 0; anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Theme.line }
 
     SystemClock { id: clock; precision: SystemClock.Minutes }
 

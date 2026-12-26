@@ -219,6 +219,7 @@ Singleton {
         bar: Config.get("bar.height"),
         pace: ({ off: 0, fast: 0.5 })[Config.get("motion.speed")] ?? 1,
         ink: "" + Theme.ink,
+        opacity: Config.get("island.opacity") / 100,
         light: "" + Theme.light,
         muted: "" + Theme.muted,
         accent: "" + Theme.dawn,

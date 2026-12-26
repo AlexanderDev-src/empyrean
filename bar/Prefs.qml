@@ -34,6 +34,7 @@ Singleton {
                 { when: () => Config.get("island.on"), items: [
                     choice("island.shape", ["ทรง", "Shape"], "pill", [["pill", ["เม็ดยาลอย", "Floating pill"]], ["notch", ["ติดขอบจอ", "Hanging from the edge"]]]),
                     choice("island.corners", ["มุม", "Corners"], "round", [["round", ["โค้ง", "Round"]], ["square", ["เหลี่ยม", "Square"]]]),
+                    slider("island.opacity", ["ความทึบ", "Opacity"], () => glass ? 44 : 100, 0, 100, percent, { hint: ["ยิ่งน้อยยิ่งเห็นวอลเปเปอร์ข้างหลัง ที่ 0% ยังมี blur ให้อ่านออก", "Less shows more of the wallpaper. At 0% the blur stays, so that you can read it"] }),
                     toggle("island.music", ["แสดงเพลงที่เล่นอยู่", "Show the music that plays"], true),
                     toggle("island.notes", ["แจ้งเตือนเด้งใน island", "Notifications pop out of it"], true, { hint: ["ปิดแล้วจะเด้งที่มุมจอเหมือนเดิม", "Off, they pop up at the edge of the screen as before"] }) ] },
                 { title: ["เวิร์กสเปซ", "Workspaces"], below: "BarPreview.qml", items: [

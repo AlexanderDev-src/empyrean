@@ -31,6 +31,7 @@ fn css(look: &Look) -> String {
     format!(
         "window {{ background: none; box-shadow: none; }}
          window.cover {{ background: rgba(0, 0, 0, 0.004); }}
+         .ground {{ background: alpha({ink}, {opacity}); {blur} }}
          label {{ font: 500 13px 'Bai Jamjuree'; color: {light}; }}
          label.title {{ font-size: 15px; }}
          label.strong {{ font-size: 14px; font-weight: 600; }}
@@ -113,6 +114,8 @@ fn css(look: &Look) -> String {
          button:focus-visible {{ outline: 2px solid {accent}; }}",
         light = look.light,
         ink = look.ink,
+        opacity = look.opacity.max(0.03), // Hyprland does not blur behind nothing
+        blur = if look.opacity < 1.0 { "backdrop-filter: blur(16px);" } else { "" },
         on_accent = look.accent_text,
         part = if look.round { 12 } else { 0 },
         bar = if look.round { 2 } else { 0 },
