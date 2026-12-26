@@ -25,16 +25,19 @@ Item {
         () => {
             const item = k => Prefs.byKey[k];
             is("hand-edited values are checked", [Prefs.clean(item("bar.height"), 9000), Prefs.clean(item("bar.height"), "x"), Prefs.clean(item("bar.title"), 1), Prefs.clean(item("notify.corner"), "up")], [56, 42, true, "right"]);
+            const next = (k, v) => [Prefs.next(item(k), v, -1), Prefs.next(item(k), v, 1)];
+            is("steps: even, from a value between two, at the ends, and along a list", [next("dock.size", 40), next("dock.size", 41), next("bar.height", 32), next("bar.height", 56), next("idle.lock", 8), next("idle.lock", 9), next("idle.lock", 60)], [[36, 44], [37, 45], [32, 34], [54, 56], [5, 10], [8, 10], [45, 60]]);
+            is("steps: every default can be reached and is allowed", Prefs.items.filter(i => i.type === "stepper").filter(i => Prefs.clean(i, Prefs.def(i)) !== Prefs.def(i) || (i.stops && !i.stops.includes(i.def))).map(i => i.key), []);
             is("only changes are stored", [Config.set("bar.height", 50), Config.values, Config.get("bar.height"), Config.set("bar.height", 42), Config.values], [undefined, { "bar.height": 50 }, 50, undefined, {}]);
             is("audio devices: short names", ["Ryzen HD Audio Controller Speaker", "HyperX SoloCast Analog Stereo"].map(d => Sound.name({ description: d })), ["Ryzen Speaker", "HyperX SoloCast Analog Stereo"]);
-            is("pointer: checked, and nothing for Hyprland until chosen", [Prefs.clean(item("mouse.cursor"), { theme: 'x"y', size: 24 }), Prefs.clean(item("mouse.cursor"), { theme: "macOS", size: 24.4 }), Hypr.text.includes("mouse.cursor")], [null, { theme: "macOS", size: 24 }, false]);
-            is("every key is used once", new Set(Prefs.items.map(i => i.key)).size, Prefs.items.length);
-            is("settings search in both languages and on the wrong layout", ["ความสูง", "height", Apps.swap("ความสูง", Apps.kedmanee, Apps.qwerty)].map(q => Prefs.search(q)[0]?.key), ["bar.height", "bar.height", "bar.height"]);
             const sound = (id, binary, title, volume) => ({ id, name: binary, properties: { "application.process.binary": binary, "application.name": binary, "media.name": title }, audio: { volume, muted: true } });
             const tabs = [sound(1, "xbrowser", "One", 1), sound(2, "xbrowser", "Two", 0.5)], apps = Sound.byApp([...tabs, sound(3, "aplayer", "aplayer · Song", 1)]);
             is("sounds: one row for each app", apps.map(a => [a.name, a.sounds.map(s => Sound.title(s, a.name))]), [["aplayer", ["Song"]], ["xbrowser", ["One", "Two"]]]);
             Sound.setLevel(tabs, 0.5);
             is("sounds: together, keeping the difference", tabs.map(t => [t.audio.volume, t.audio.muted]), [[0.5, false], [0.25, false]]);
+            is("pointer: checked, and nothing for Hyprland until chosen", [Prefs.clean(item("mouse.cursor"), { theme: 'x"y', size: 24 }), Prefs.clean(item("mouse.cursor"), { theme: "macOS", size: 24.4 }), Hypr.text.includes("mouse.cursor")], [null, { theme: "macOS", size: 24 }, false]);
+            is("every key is used once", new Set(Prefs.items.map(i => i.key)).size, Prefs.items.length);
+            is("settings search in both languages and on the wrong layout", ["ความสูง", "height", Apps.swap("ความสูง", Apps.kedmanee, Apps.qwerty)].map(q => Prefs.search(q)[0]?.key), ["bar.height", "bar.height", "bar.height"]);
         },
         () => {
             const at = (d, h) => new Date(2026, 11, d, h).getTime();
@@ -81,6 +84,13 @@ Item {
             const clean = v => Prefs.clean(Prefs.byKey["display.monitors"], v);
             is("nothing but a mode gets into the Lua file", [clean({ 'a"] = os.exit() --': { mode: "1x1@1", scale: 1 }, "A-1": { mode: '1x1@1" .. x', scale: 1 }, "B-1": { mode: "1x1@1", scale: 9 }, "C-1": { mode: "1x1@1", scale: 1, x: 2 } }), clean("x"), clean(null)], [{ "C-1": { mode: "1x1@1", scale: 1 } }, {}, {}]);
         },
+        () => { is("no cable, although a container has one", [Net.cable, Net.icon], [false, "wifi-high"]); MockNet.wire.connected = true },
+        () => { is("a cable: Wi-Fi rests, and the icon changes", [MockNet.wifiEnabled, wires.resting, Net.icon], [false, true, "network"]); MockNet.wire.connected = false },
+        () => { is("unplugged: Wi-Fi is back", [MockNet.wifiEnabled, wires.resting], [true, false]); MockNet.wire.connected = true },
+        () => { Net.setEnabled(true); is("turned on by hand: it stays on", [MockNet.wifiEnabled, wires.resting], [true, false]); MockNet.wire.connected = false },
+        () => { Net.setEnabled(false); MockNet.wire.connected = true },
+        () => { MockNet.wire.connected = false; is("turned off by hand before: it stays off", [MockNet.wifiEnabled, wires.resting], [false, false]); Net.setEnabled(true); Config.set("wifi.cable", false); MockNet.wire.connected = true },
+        () => { is("only when wanted", MockNet.wifiEnabled, true); Config.set("wifi.cable", true); is("asked for while plugged in", MockNet.wifiEnabled, false); Config.set("wifi.cable", false); is("and taken back", MockNet.wifiEnabled, true); MockNet.wire.connected = false; Config.set("wifi.cable", true) },
         () => { Net.join(n[2], "wrongpass") },
         () => { is("wrong password on new network: forgotten, old one back", [calls(), Net.failed === n[2], Net.wrongPassword, Net.active?.name, n[2].known], [["Room 304.psk", "Room 304.forget", "Home.connect"], true, true, "Home", false]); Net.join(n[2], "12345678") },
         () => { is("right password: joined, nothing undone", [calls(), Net.failed, Net.joining, Net.active?.name], [["Room 304.psk"], null, null, "Room 304"]); n[1].mode = "badsaved"; Net.join(n[1], "") },
@@ -89,13 +99,6 @@ Item {
         () => { is("no answer: gives up by itself", [Net.failed === n[4], Net.wrongPassword, Net.joining], [true, false, null]); calls(); Bt.start(d[0]) },
         () => { is("pair then connect and trust", [calls(), d[0].connected, d[0].trusted, Bt.busy], [["Speaker.pair", "Speaker.connect"], true, true, null]); Bt.start(d[2]) },
         () => { is("paired device connects without pairing", [calls(), d[2].connected], [["Mouse.connect"], true]); Bt.start(d[3]) },
-        () => { is("no cable, although a container has one", [Net.cable, Net.icon], [false, "wifi-high"]); MockNet.wire.connected = true },
-        () => { is("a cable: Wi-Fi rests, and the icon changes", [MockNet.wifiEnabled, wires.resting, Net.icon], [false, true, "network"]); MockNet.wire.connected = false },
-        () => { is("unplugged: Wi-Fi is back", [MockNet.wifiEnabled, wires.resting], [true, false]); MockNet.wire.connected = true },
-        () => { Net.setEnabled(true); is("turned on by hand: it stays on", [MockNet.wifiEnabled, wires.resting], [true, false]); MockNet.wire.connected = false },
-        () => { Net.setEnabled(false); MockNet.wire.connected = true },
-        () => { MockNet.wire.connected = false; is("turned off by hand before: it stays off", [MockNet.wifiEnabled, wires.resting], [false, false]); Net.setEnabled(true); Config.set("wifi.cable", false); MockNet.wire.connected = true },
-        () => { is("only when wanted", MockNet.wifiEnabled, true); Config.set("wifi.cable", true); is("asked for while plugged in", MockNet.wifiEnabled, false); Config.set("wifi.cable", false); is("and taken back", MockNet.wifiEnabled, true); MockNet.wire.connected = false; Config.set("wifi.cable", true) },
         () => { is("paired device that does not answer", [Bt.failed === d[3], Bt.busy], [true, null]); calls(); Bt.start(d[1]) }, null, null,
         () => { is("pairing refused", [Bt.failed === d[1], Bt.busy, d[1].paired], [true, null, false]); console.log("DONE failures=" + bad) }
     ]

@@ -29,7 +29,7 @@ Item {
 
         Loader {
             anchors.verticalCenter: parent.verticalCenter
-            sourceComponent: ({ switch: switchControl, slider: sliderControl, choice: choiceControl, place: placeControl, button: buttonControl })[root.item.type]
+            sourceComponent: ({ switch: switchControl, slider: sliderControl, stepper: stepperControl, choice: choiceControl, place: placeControl, button: buttonControl })[root.item.type]
         }
     }
 
@@ -47,6 +47,10 @@ Item {
             format: root.item.format
             onMoved: to => root.write(to)
         }
+    }
+    Component {
+        id: stepperControl
+        Stepper { label: root.name; item: root.item; value: root.value; onMoved: to => root.write(to) }
     }
     Component {
         id: choiceControl

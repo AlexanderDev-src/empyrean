@@ -26,14 +26,14 @@ Singleton {
 
             { id: "bar", icon: "align-top", label: ["Bar", "Bar"], groups: [
                 { title: ["หน้าตา", "Look"], items: [
-                    slider("bar.height", ["ความสูง Bar", "Bar height"], 42, 32, 56, pixels),
+                    stepper("bar.height", ["ความสูง Bar", "Bar height"], 42, 32, 56, 2, pixels),
                     slider("bar.opacity", ["ความทึบ Bar", "Bar opacity"], () => glass ? 24 : 58, 0, 100, percent),
                     choice("bar.clock", ["รูปแบบเวลา", "Clock"], "24", [["24", ["24 ชม.", "24 h"]], ["12", ["12 ชม.", "12 h"]]]) ] },
                 { title: ["เวิร์กสเปซ", "Workspaces"], below: "BarPreview.qml", items: [
                     choice("bar.spaces", ["แสดงเป็น", "Shown as"], "icons", [["icons", ["ไอคอนแอป", "App icons"]], ["numbers", ["ตัวเลข", "Numbers"]], ["circles", ["วงกลม", "Circles"]], ["dots", ["จุด", "Dots"]]]),
-                    slider("bar.workspaces", ["จำนวน", "How many"], 6, 1, 10, v => "" + v) ] },
+                    stepper("bar.workspaces", ["จำนวน", "How many"], 6, 1, 10, 1, v => "" + v) ] },
                 { title: ["สิ่งที่แสดง", "What it shows"], items: [
-                    slider("bar.tray", ["ไอคอนแอปเบื้องหลัง", "Background app icons"], 3, 0, 10, v => "" + v, { hint: ["ที่เกินจะอยู่หลังลูกศร", "The rest are behind the arrow"] }),
+                    stepper("bar.tray", ["ไอคอนแอปเบื้องหลัง", "Background app icons"], 3, 0, 10, 1, v => "" + v, { hint: ["ที่เกินจะอยู่หลังลูกศร", "The rest are behind the arrow"] }),
                     toggle("bar.title", ["ชื่อหน้าต่างที่ใช้อยู่", "Title of the current window"], true),
                     toggle("bar.percent", ["ตัวเลขแบต", "Battery number"], true),
                     toggle("bar.secondFull", ["แสดงครบบนจอที่สอง", "Show everything on the second screen"], true, { hint: ["ถ้าปิด จอที่สองจะมีแค่ workspace กับเวลา", "Without it, that screen has only workspaces and the time"] }) ] } ] },
@@ -42,12 +42,12 @@ Singleton {
                 { title: ["การค้นหา", "Search"], items: [
                     toggle("launcher.fixLayout", ["หาเจอแม้ลืมสลับแป้น", "Find apps typed on the wrong layout"], true, { hint: ["เช่น ิพฟอำ เจอ Brave", "Such as ิพฟอำ for Brave"] }),
                     choice("launcher.sort", ["เรียงตาม", "Sort by"], "used", [["used", ["ใช้บ่อย", "Most used"]], ["name", ["ชื่อ", "Name"]]]),
-                    slider("launcher.columns", ["จำนวนคอลัมน์", "Columns"], 6, 4, 8, v => "" + v) ] } ] },
+                    stepper("launcher.columns", ["จำนวนคอลัมน์", "Columns"], 6, 4, 8, 1, v => "" + v) ] } ] },
 
             { id: "windows", icon: "app-window", label: ["หน้าต่าง", "Windows"], hypr: true, groups: [
                 { title: ["กรอบ", "Frame"], items: [
-                    slider("frame.gapsIn", ["ช่องว่างระหว่างหน้าต่าง", "Gap between windows"], 4, 0, 16, pixels),
-                    slider("frame.gapsOut", ["ช่องว่างขอบจอ", "Gap at the screen edge"], 6, 0, 24, pixels) ] },
+                    stepper("frame.gapsIn", ["ช่องว่างระหว่างหน้าต่าง", "Gap between windows"], 4, 0, 16, 1, pixels),
+                    stepper("frame.gapsOut", ["ช่องว่างขอบจอ", "Gap at the screen edge"], 6, 0, 24, 1, pixels) ] },
                 { title: ["แถบหัวหน้าต่าง", "Title bar"], items: [
                     toggle("frame.buttons", ["ปุ่มปิด ย่อ ขยาย", "Close, minimize and zoom buttons"], true, { hint: ["อันที่ย่ออยู่เรียกกลับได้จาก Dock", "The Dock brings back a minimized window"] }) ] },
                 { title: ["ความลึก", "Depth"], items: [
@@ -70,18 +70,18 @@ Singleton {
                 { title: null, items: [
                     toggle("dock.enabled", ["แสดง Dock", "Show the Dock"], true),
                     toggle("dock.autohide", ["ซ่อนเมื่อหน้าต่างบัง", "Hide when a window covers it"], true, { hint: ["ชี้ขอบล่างของจอเพื่อเรียกออกมา", "Point at the bottom edge to bring it back"] }),
-                    slider("dock.size", ["ขนาดไอคอน", "Icon size"], 48, 32, 72, pixels),
+                    stepper("dock.size", ["ขนาดไอคอน", "Icon size"], 48, 32, 72, 4, pixels),
                     slider("dock.opacity", ["ความทึบ", "Opacity"], () => glass ? 16 : 82, 0, 100, percent, { hypr: true, hint: ["0% คือใสสนิท ไม่มี blur", "0% is fully clear, without blur"] }),
-                    slider("dock.gap", ["ระยะระหว่างไอคอน", "Space between icons"], 8, 0, 28, pixels),
-                    slider("dock.edge", ["ระยะจากขอบจอ", "Distance from the screen edge"], () => Config.get("frame.gapsOut"), 0, 40, pixels),
+                    stepper("dock.gap", ["ระยะระหว่างไอคอน", "Space between icons"], 8, 0, 28, 2, pixels),
+                    stepper("dock.edge", ["ระยะจากขอบจอ", "Distance from the screen edge"], () => Config.get("frame.gapsOut"), 0, 40, 2, pixels),
                     slider("dock.zoom", ["ขยายเมื่อชี้", "Grow when pointed at"], 160, 100, 200, percent),
                     { type: "apps", key: "dock.apps", label: ["แอปที่ปักไว้", "Pinned apps"], def: usualApps, hint: ["คลิกขวาที่ไอคอนใน Dock เพื่อปักหรือเอาออก", "Right-click an icon in the Dock to pin or unpin it"] } ] } ] },
 
             { id: "notifications", icon: "bell", label: ["การแจ้งเตือน", "Notifications"], line: true, groups: [
                 { title: ["Popup", "Popup"], items: [
                     choice("notify.corner", ["ตำแหน่ง", "Position"], "right", [["left", ["ซ้าย", "Left"]], ["center", ["กลาง", "Center"]], ["right", ["ขวา", "Right"]]]),
-                    slider("notify.max", ["ซ้อนได้สูงสุด", "Most at once"], 3, 1, 5, v => Lang.t(v + " ใบ", "" + v)),
-                    slider("notify.timeout", ["หายเองใน", "Disappear after"], 6, 3, 15, v => Lang.t(v + " วิ", v + " s")),
+                    stepper("notify.max", ["ซ้อนได้สูงสุด", "Most at once"], 3, 1, 5, 1, v => Lang.t(v + " ใบ", "" + v)),
+                    stepper("notify.timeout", ["หายเองใน", "Disappear after"], 6, 3, 15, 1, v => Lang.t(v + " วิ", v + " s")),
                     button("notify.test", ["ดูตัวอย่าง", "Preview"], ["ส่งหนึ่งใบ", "Send one"], () => Quickshell.execDetached(["notify-send", "-a", "Empyrean", Lang.t("ตัวอย่าง", "Preview"), Lang.t("หน้าตาจะเป็นแบบนี้", "This is how it looks")])) ] },
                 { title: ["ปฏิทิน", "Calendar"], items: [
                     choice("calendar.remind", ["เตือนก่อนกำหนดส่ง", "Remind before a deadline"], "1", [["0", ["ปิด", "Off"]], ["1", ["1 วัน", "1 day"]], ["3", ["3 วัน", "3 days"]]], { hint: ["เริ่ม 8:00 โหลดปฏิทินทุก 30 นาที", "From 8:00. Loads the calendars every 30 minutes"] }) ] },
@@ -103,19 +103,19 @@ Singleton {
                 { title: ["ระดับเสียง", "Volume"], items: [
                     slider("audio.volume", ["ระดับเสียง", "Volume"], 0, 0, () => Config.get("audio.boost") ? 150 : 100, percent, { get: () => Math.round((Pipewire.defaultAudioSink?.audio?.volume ?? 0) * 100), set: v => { if (Pipewire.defaultAudioSink?.audio) Pipewire.defaultAudioSink.audio.volume = v / 100; } }),
                     toggle("audio.boost", ["เร่งได้เกิน 100%", "Allow over 100%"], false, { hint: ["ลำโพงเล็กอาจเสียงแตก", "Small speakers may distort"] }),
-                    slider("audio.step", ["ระดับต่อการเลื่อนล้อหนึ่งครั้ง", "Change per wheel step"], 5, 1, 10, percent) ] } ] },
+                    stepper("audio.step", ["ระดับต่อการเลื่อนล้อหนึ่งครั้ง", "Change per wheel step"], 5, 1, 10, 1, percent) ] } ] },
 
             { id: "keyboard", icon: "keyboard", label: ["แป้นพิมพ์และเมาส์", "Keyboard and mouse"], hypr: true, groups: [
                 { title: ["แป้นพิมพ์", "Keyboard"], items: [
                     choice("kb.toggle", ["ปุ่มสลับภาษา", "Switch language with"], "grp:alt_shift_toggle", [["grp:alt_shift_toggle", ["Alt Shift", "Alt Shift"]], ["grp:caps_toggle", ["Caps Lock", "Caps Lock"]], ["grp:win_space_toggle", ["Win Space", "Win Space"]]]),
-                    slider("kb.delay", ["กดค้างนานแค่ไหนจึงเริ่มซ้ำ", "Hold before a key repeats"], 250, 150, 600, v => v + " ms"),
-                    slider("kb.rate", ["ความเร็วการซ้ำ", "Repeat speed"], 35, 10, 60, v => Lang.t(v + " /วิ", v + " /s")) ] },
+                    stepper("kb.delay", ["กดค้างนานแค่ไหนจึงเริ่มซ้ำ", "Hold before a key repeats"], 250, 150, 600, 50, v => v + " ms"),
+                    stepper("kb.rate", ["ความเร็วการซ้ำ", "Repeat speed"], 35, 10, 60, 5, v => Lang.t(v + " /วิ", v + " /s")) ] },
                 { title: ["เมาส์", "Mouse"], items: [
                     slider("mouse.speed", ["ความเร็วเคอร์เซอร์", "Pointer speed"], 0, -100, 100, v => (v > 0 ? "+" : "") + v),
                     toggle("mouse.accel", ["ยิ่งขยับเร็วยิ่งไปไกล", "Go further when moved fast"], true, { hint: ["ปิดไว้จะเล็งในเกมง่ายกว่า", "Off is easier for aiming in games"] }) ] },
                 { title: ["หน้าตาเมาส์", "Pointer"], below: "CursorPicker.qml", items: [
                     { type: "cursor", key: "mouse.cursor", label: ["แบบ", "Style"], def: null, describe: () => Cursors.name },
-                    slider("mouse.size", ["ขนาด", "Size"], 24, 16, 96, pixels, { get: () => Cursors.size, set: v => Cursors.use(Cursors.theme, v) }) ] },
+                    stepper("mouse.size", ["ขนาด", "Size"], 24, 16, 96, 4, pixels, { get: () => Cursors.size, set: v => Cursors.use(Cursors.theme, v) }) ] },
                 { title: ["ทัชแพด", "Touchpad"], items: [
                     toggle("touchpad.natural", ["เลื่อนตามนิ้ว", "Content follows the fingers"], true),
                     toggle("touchpad.tap", ["แตะเพื่อคลิก", "Tap to click"], true),
@@ -134,8 +134,8 @@ Singleton {
             { id: "power", icon: "battery-high", label: ["พลังงานและล็อก", "Power and lock"], line: true, groups: [
                 { title: ["เมื่อไม่ได้ใช้เครื่อง", "When nobody is using it"], items: [
                     toggle("idle.on", ["ล็อกและพักเครื่องเอง", "Lock and sleep by itself"], true, { hint: ["ไม่ทำงานตอนเล่นวิดีโอ", "Not while a video plays"] }),
-                    slider("idle.lock", ["ล็อก", "Lock after"], 8, 1, 60, minutes),
-                    slider("idle.sleep", ["พักเครื่อง", "Sleep after"], 20, 5, 120, minutes) ] },
+                    stepper("idle.lock", ["ล็อก", "Lock after"], 8, 1, 60, [1, 2, 3, 5, 8, 10, 15, 20, 30, 45, 60], minutes),
+                    stepper("idle.sleep", ["พักเครื่อง", "Sleep after"], 20, 5, 120, [5, 10, 15, 20, 30, 45, 60, 90, 120], minutes) ] },
                 { title: ["ตอนนี้", "Now"], items: [
                     button("lock.now", ["หน้าล็อก", "Lock screen"], ["ล็อกเลย", "Lock now"], () => Quickshell.execDetached([Quickshell.shellPath("../power.sh"), "lock"])) ] } ] },
 
@@ -166,6 +166,9 @@ Singleton {
 
     function toggle(key, label, def, more) { return Object.assign({ type: "switch", key, label, def }, more); }
     function slider(key, label, def, min, max, format, more) { return Object.assign({ type: "slider", key, label, def, min, max, format }, more); }
+    // For a number to get exactly right, where a slider is for one judged by eye or ear.
+    // "step" is how far + goes, or a list of the values it stops at.
+    function stepper(key, label, def, min, max, step, format, more) { return Object.assign({ type: "stepper", key, label, def, min, max, format }, Array.isArray(step) ? { stops: step } : { step }, more); }
     function choice(key, label, def, options, more) { return Object.assign({ type: "choice", key, label, def, options }, more); }
     function button(key, label, action, run, more) { return Object.assign({ type: "button", key, label, action, run }, more); }
     function percent(v) { return v + "%"; }
@@ -202,9 +205,16 @@ Singleton {
                     good[name] = { mode: value[name].mode, scale: value[name].scale };
             return good;
         }
-        if (item.type === "slider")
+        if (item.type === "slider" || item.type === "stepper")
             return typeof value === "number" && isFinite(value) ? Math.max(item.min, Math.min(item.max, Math.round(value))) : def(item);
         return item.options.some(o => o[0] === value) ? value : def(item);
+    }
+
+    // Where + (way 1) or − (way -1) goes from here. It stays put at the end.
+    function next(item, value, way) {
+        if (item.stops)
+            return (way > 0 ? item.stops.find(s => s > value) : item.stops.filter(s => s < value).pop()) ?? value;
+        return Math.max(item.min, Math.min(item.max, value + way * item.step));
     }
 
     function search(text) {

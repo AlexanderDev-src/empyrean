@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 
 Column {
     id: root
@@ -19,7 +20,7 @@ Column {
             id: rows
             width: parent.width
             Repeater {
-                model: root.items
+                model: ScriptModel { values: root.items } // keeps the rows that stay, so a drag or a held button goes on
                 Column {
                     id: line
                     required property var modelData

@@ -8,6 +8,7 @@ Rectangle {
     property bool main: false
     property color rest: Theme.fill1
     readonly property color fg: main ? Theme.dawnText : Theme.light
+    readonly property alias pressed: mouse.pressed
     signal clicked
 
     implicitHeight: 40

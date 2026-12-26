@@ -14,6 +14,11 @@ FloatingWindow {
 
     readonly property string query: search.text.trim()
     readonly property var page: Prefs.pages.find(p => p.id === Settings.page)
+    // What is listed as changed. A row that is back at its default stays until the page is opened again:
+    // it must not vanish under the pointer.
+    property var changed: Config.changed
+    Connections { target: Config; function onChangedChanged() { window.changed = Prefs.items.filter(i => window.changed.includes(i) || Config.changed.includes(i)); } }
+    Connections { target: Settings; function onPageChanged() { window.changed = Config.changed; } }
     readonly property var found: query ? Prefs.search(query) : []
 
     Rectangle {
@@ -157,7 +162,7 @@ FloatingWindow {
             SettingsBox {
                 width: parent.width
                 title: Lang.t("สิ่งที่แก้ไว้จากค่าเริ่มต้น", "Changed from the defaults")
-                items: !window.query && Settings.page === "home" ? Config.changed : []
+                items: !window.query && Settings.page === "home" ? window.changed : []
                 showPage: true
             }
             Repeater {
@@ -175,7 +180,7 @@ FloatingWindow {
                 width: parent.width
                 topPadding: 16
                 horizontalAlignment: Text.AlignHCenter
-                visible: window.query ? window.found.length === 0 : Settings.page === "home" && Config.changed.length === 0
+                visible: window.query ? window.found.length === 0 : Settings.page === "home" && window.changed.length === 0
                 text: window.query ? Lang.t("ไม่เจอการตั้งค่านี้ ลองใช้คำสั้นลง", "No setting by that name. Try a shorter word.")
                     : Lang.t("ยังใช้ค่าเริ่มต้นทั้งหมด สิ่งที่แก้จะมาอยู่ตรงนี้", "Everything is at its default. What you change shows up here.")
                 color: Theme.muted
