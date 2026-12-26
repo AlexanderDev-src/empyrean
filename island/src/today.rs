@@ -26,6 +26,8 @@ pub struct TodayPage {
     back: gtk::Button,
     heads: Vec<gtk::Label>,
     cells: Vec<DayView>,
+    time: gtk::Label,
+    date: gtk::Label,
     sky: gtk::Box,
     heading: gtk::Label,
     events: gtk::Box,
@@ -83,10 +85,11 @@ impl TodayPage {
 
         let (sky, heading, events) = (parts::column(8, &[]), parts::line(&["muted", "small"], 34), parts::column(8, &[]));
         let (note, warning) = (wrapped(&["muted", "small"]), wrapped(&["warning", "small"]));
-        let right = parts::column(10, &[&sky, &heading, &events, &note, &warning]);
+        let (time, date) = (parts::line(&["clock"], -1), parts::line(&["muted"], 34));
+        let right = parts::column(10, &[&parts::column(0, &[&time, &date]), &sky, &heading, &events, &note, &warning]);
         right.set_size_request(260, -1);
         let page = parts::column(12, &[&tabs.row, &parts::row(24, &[&left, &right])]);
-        Self { page, tabs, month, back, heads, cells, sky, heading, events, note, warning, shown: RefCell::default() }
+        Self { page, tabs, month, back, heads, cells, time, date, sky, heading, events, note, warning, shown: RefCell::default() }
     }
 
     pub fn fill(&self, look: &Look) {
@@ -96,6 +99,8 @@ impl TodayPage {
             return;
         }
         self.shown.replace(Some(today.clone()));
+        self.time.set_text(&today.time);
+        self.date.set_text(&today.date);
         self.month.set_text(&today.month);
         self.back.set_visible(today.away);
         self.heads.iter().zip(&today.heads).for_each(|(label, head)| label.set_text(head));

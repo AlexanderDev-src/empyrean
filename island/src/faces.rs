@@ -75,8 +75,10 @@ impl Faces {
         icon.set_margin_start(6);
         let rest = parts::row(6, &[&text, &icon, &degrees]);
 
-        let (song_art, song_title, song_bars, song_time) = (art(20), parts::line(&[], 24), Bars::new(5, 16), parts::label(&["muted"]));
-        let song = parts::row(10, &[&song_art, &song_title, &song_bars, &song_time]);
+        let (song_art, song_title, song_bars, song_time) = (art(20), parts::line(&[], 24), Bars::new(5, 16), parts::label(&[]));
+        // The time comes first and apart: after the title it looks like the length of the song.
+        let apart = gtk::Box::builder().css_classes(["apart"]).valign(gtk::Align::Center).build();
+        let song = parts::row(10, &[&song_time, &apart, &song_art, &song_title, &song_bars]);
 
         let (level_icon, level_track, level_text) = (parts::label(&["fill"]), Track::new(150, 16), parts::label(&[]));
         level_text.set_width_chars(5);

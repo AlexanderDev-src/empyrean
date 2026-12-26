@@ -115,6 +115,8 @@ Singleton {
     })
 
     readonly property var today: page !== "today" ? null : ({
+        time: Lang.time(clock.date),
+        date: Qt.locale(Lang.t("th_TH", "en_GB")).toString(clock.date, "dddd d MMMM"),
         sky: Weather.ready ? {
             icon: glyph(Weather.now.icon), degrees: Weather.degrees, text: Weather.now.text,
             place: Weather.place.name + " · " + Lang.t("รู้สึกเหมือน ", "feels like ") + Weather.round(Weather.data.current.apparent_temperature),

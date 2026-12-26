@@ -39,6 +39,8 @@ fn css(look: &Look) -> String {
          label.warning {{ color: {WARN}; }}
          label.marks {{ font-size: 15px; margin-bottom: -3px; }}
          label.huge {{ font-size: 40px; }}
+         label.clock {{ font-size: 44px; }}
+         box.apart {{ min-width: 1px; min-height: 14px; background: alpha({light}, 0.28); }}
          label.huge-text {{ font-size: 36px; font-weight: 400; }}
          label.icon {{ font: 18px 'Phosphor'; }}
          label.fill {{ font: 18px 'Phosphor-Fill'; }}

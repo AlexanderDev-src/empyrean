@@ -170,6 +170,8 @@ pub struct Event {
 
 #[derive(Clone, Debug, Default, PartialEq, Deserialize)]
 pub struct Today {
+    pub time: String,
+    pub date: String,
     pub sky: Option<Sky>,
     pub month: String,
     pub away: bool, // from the current month
