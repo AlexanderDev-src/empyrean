@@ -22,5 +22,23 @@ show two.png; is "another video" "$(films)" "two.mp4 "
 show one.png & sleep 1.45; show two.png & wait; is "another one while the first is starting" "$(films)" "two.mp4 "
 show plain.jpg; is "a picture ends the video" "$(films)" ""
 show one.png & sleep 0.3; show plain.jpg & wait; is "a picture before the video started" "$(films)" ""
+
+# The list for the shell, and its small pictures.
+folder=$tmp/Pictures/Wallpapers; mkdir -p "$folder"
+printf '#!/bin/bash\necho "%s/Pictures"\n' "$tmp" > "$tmp/xdg-user-dir"; chmod +x "$tmp/xdg-user-dir"
+ffmpeg -v error -f lavfi -i color=red:s=800x300 -frames:v 1 "$folder/b wide#1.png"
+ffmpeg -v error -f lavfi -i color=blue:s=300x800 -frames:v 1 "$folder/a tall.jpg"
+ffmpeg -v error -f lavfi -i testsrc=s=320x180:d=0.4 "$folder/short.mp4"
+echo no > "$folder/broken.png"; echo no > "$folder/notes.txt"
+menu() { "$lab/menu.sh" "$@"; }
+printf %s "$folder/short.mp4" > "$tmp/empyrean-wallpaper-test"
+is "lists what can be a wallpaper" "$(menu files | tr '\n' '|')" "$folder|short.mp4|0 a tall.jpg|0 broken.png|0 b wide#1.png|0 short.mp4|"
+is "small pictures, but not of a broken one" "$(menu thumbs short.mp4 | sort | tr '\n' '|')" "a tall.jpg|b wide#1.png|short.mp4|"
+is "all of one size" "$(for f in "$tmp"/empyrean/thumbs/*.jpg; do ffprobe -v error -show_entries stream=width,height -of csv=p=0 "$f"; done | sort -u)" "640,360"
+is "then they are ready" "$(menu files | tail -n +3 | tr '\n' '|')" "1 a tall.jpg|0 broken.png|1 b wide#1.png|1 short.mp4|"
+is "nothing is made twice" "$(menu thumbs short.mp4)" ""
+touch -d '+1 minute' "$folder/a tall.jpg"; is "a changed picture gets a new one" "$(menu files | sed -n 3p)" "0 a tall.jpg"
+is "nothing left lying around" "$(find "$tmp/empyrean" -name '.new*')" ""
+
 echo "DONE failures=$failures"
 [ "$failures" = 0 ]

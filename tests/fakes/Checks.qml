@@ -51,6 +51,8 @@ Item {
             const player = (name, isPlaying, lengthSupported) => ({ name, isPlaying, lengthSupported });
             const [song, clip, quiet] = [player("song", true, true), player("clip", true, false), player("quiet", false, true)];
             is("the island: which player", [[[clip, song], null], [[song, clip], clip], [[clip, quiet], quiet], [[quiet], quiet], [[quiet], null], [[], song]].map(([all, now]) => Island.choose(all, now)?.name), ["song", "song", "clip", "quiet", undefined, undefined]);
+            is("wallpapers: by kind and by name", [["all", ""], ["pictures", ""], ["videos", ""], ["all", " RED "]].map(([kind, text]) => Walls.filter(["red.jpg", "Blue.MP4", "dark-red.png"], kind, text).length), [3, 2, 1, 2]);
+            is("wallpapers: any name can be an address", Walls.url("/a b/50% #1?.jpg"), "file:///a%20b/50%25%20%231%3F.jpg");
             is("only changes are stored", [Config.set("bar.height", 50), Config.values, Config.get("bar.height"), Config.set("bar.height", 42), Config.values], [undefined, { "bar.height": 50 }, 50, undefined, {}]);
             is("audio devices: short names", ["Ryzen HD Audio Controller Speaker", "HyperX SoloCast Analog Stereo"].map(d => Sound.name({ description: d })), ["Ryzen Speaker", "HyperX SoloCast Analog Stereo"]);
             const sound = (id, binary, title, volume) => ({ id, name: binary, properties: { "application.process.binary": binary, "application.name": binary, "media.name": title }, audio: { volume, muted: true } });

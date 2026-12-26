@@ -1,12 +1,17 @@
 #!/bin/bash
-# menu.sh wallpaper   pick a picture or a video from ~/Pictures/Wallpapers (it runs "list" and "pick" itself)
+# menu.sh files         what is in ~/Pictures/Wallpapers, for the shell: the folder, the one in use, then "1 NAME",
+#                       or "0 NAME" for one without a small picture
+# menu.sh thumbs NAME   makes the small pictures that are missing, from NAME on, and prints each name
+# menu.sh frame NAME    prints a still picture of a video
+# menu.sh pick NAME     use this one; without a name, look somewhere else
 # menu.sh random      another picture or video from the favorites
 # menu.sh clipboard   pick something copied before; it becomes the clipboard again
 # menu.sh show FILE     put a wallpaper on the screens (the shell calls this)
 # menu.sh colors FILE   take the colors from it, for Empyrean and the other apps (the shell calls this)
-# rofi draws the lists, in Empyrean's colors.
+# rofi draws the clipboard, in Empyrean's colors. The shell draws the wallpapers.
 root=$(dirname "$(readlink -f "$0")")
 cache=${XDG_CACHE_HOME:-$HOME/.cache}/empyrean
+thumbs=$cache/thumbs
 video_pid=${XDG_RUNTIME_DIR:?}/empyrean-video-${WAYLAND_DISPLAY:-none}
 shown=${XDG_RUNTIME_DIR:?}/empyrean-wallpaper-${WAYLAND_DISPLAY:-none}
 
@@ -34,33 +39,39 @@ still() {
   echo "$base.png"
 }
 
-case $1 in
-  wallpaper)
-    tabs="$(say ทั้งหมด All):$root/menu.sh list all,$(say โปรด Favorites):$root/menu.sh list favorites,$(say ภาพ Pictures):$root/menu.sh list pictures,$(say วิดีโอ Videos):$root/menu.sh list videos"
-    menu "$(say "ค้นหาวอลเปเปอร์ · Tab เปลี่ยนแท็บ · Alt F ใส่หรือเอาออกจากโปรด" "Search wallpapers · Tab changes the tab · Alt F adds or removes a favorite")" \
-      -modi "$tabs" -show "$(say ทั้งหมด All)" -sidebar-mode -show-icons \
-      -kb-element-next "" -kb-element-prev "" -kb-mode-next Tab -kb-mode-previous ISO_Left_Tab -kb-move-word-forward Control+Right -kb-custom-1 Alt+f,Alt+Thai_dodek \
-      -theme-str 'window { width: 1120px; } mainbox { children: [ inputbar, mode-switcher, listview ]; } listview { columns: 4; lines: 3; flow: horizontal; } element { orientation: vertical; } element-icon { size: 180px; } element-text { horizontal-align: 0.5; }' || exit 0 ;; # Escape
+names() { find -L "$wallpapers" -maxdepth 1 -type f -regextype posix-extended -iregex '.*\.(jpe?g|png|webp|gif|mp4|webm|mkv|mov)' -printf '%f\n' | sort -fV; }
+in_use() { # the file itself, also when the still picture of a video stands for it
+  local now
+  now=$(cat "$shown" 2> /dev/null)
+  readlink "${now%.png}.video" || printf %s "$now"
+}
 
-  list) # rofi runs this for each tab, and again after a choice or a key; ROFI_INFO is the file name
-    case $ROFI_RETV in
-      1) setsid "$root/menu.sh" pick "$ROFI_INFO" > /dev/null 2>&1 & exit 0 ;; # printing nothing closes the menu
-      10)
-        if [ -n "$ROFI_INFO" ]; then
-          mkdir -p "$(dirname "$favorites")" && touch "$favorites"
-          if grep -qxF -- "$ROFI_INFO" "$favorites"; then rest=$(grep -vxF -- "$ROFI_INFO" "$favorites"); else rest=$(cat "$favorites"; echo "$ROFI_INFO"); fi
-          printf '%s\n' "$rest" | sed '/^$/d' > "$favorites.new" && mv "$favorites.new" "$favorites"
-        fi ;;
-    esac
-    printf '\0use-hot-keys\x1ftrue\n\0keep-selection\x1ftrue\n'
-    pictures='jpe?g|png|webp|gif' videos='mp4|webm|mkv|mov'
-    case $2 in pictures) kind=$pictures ;; videos) kind=$videos ;; *) kind="$pictures|$videos" ;; esac
-    find -L "$wallpapers" -maxdepth 1 -type f -regextype posix-extended -iregex ".*\.($kind)" -printf '%f\n' | sort -fV |
-      awk -v only="$([ "$2" = favorites ] && echo 1)" -v folder="$wallpapers" -v list="$favorites" '
-        BEGIN { while ((getline name < list) > 0) liked[name] = 1 }
-        !only || $0 in liked { printf "%s%s%cicon\x1fthumbnail://%s/%s\x1finfo\x1f%s\n", ($0 in liked ? "★ " : ""), $0, 0, folder, $0, $0 }'
-    [ "$2" = all ] && printf '%s\0icon\x1ffolder-open\n' "$(say "เลือกจากที่อื่น" "Somewhere else")"
-    exit 0 ;;
+case $1 in
+  files)
+    now=$(in_use)
+    echo "$wallpapers"
+    basename -- "${now:-none}"
+    names | while IFS= read -r name; do
+      if [ "$thumbs/$name.jpg" -nt "$wallpapers/$name" ]; then echo "1 $name"; else echo "0 $name"; fi
+    done ;;
+
+  thumbs)
+    mkdir -p "$thumbs"
+    # The ones beside the first come first, as those are on the screen.
+    names | awk -v first="$2" '{ all[NR] = $0; if ($0 == first) at = NR } END { if (!at) at = 1; print all[at]; for (i = 1; i < NR; i++) { if (at + i <= NR) print all[at + i]; if (at - i > 0) print all[at - i] } }' |
+      xargs -r -d '\n' -P 4 -n 1 nice "$root/menu.sh" thumb ;;
+  thumb)
+    small=$thumbs/$2.jpg
+    [ "$small" -nt "$wallpapers/$2" ] && exit 0
+    new=$(mktemp --suffix=.jpg "$thumbs/.new.XXXXXX") && trap 'rm -f "$new"' EXIT || exit 1
+    # A video shorter than a second has nothing at 1. Pictures must not have -ss at all: ffmpeg then reads no JPEG.
+    case ${2,,} in *.mp4 | *.webm | *.mkv | *.mov) tries=('-ss 1' '') ;; *) tries=('') ;; esac
+    for at in "${tries[@]}"; do
+      # shellcheck disable=SC2086 # two words, or none
+      ffmpeg -v quiet -nostdin -y $at -i "$wallpapers/$2" -frames:v 1 -vf 'scale=640:360:force_original_aspect_ratio=increase,crop=640:360' -q:v 3 "$new" < /dev/null
+      [ -s "$new" ] && mv -f "$new" "$small" && printf '%s\n' "$2" && exit 0
+    done ;;
+  frame) still "$wallpapers/$2" ;;
 
   pick) # a file name from the folder, or nothing to look somewhere else
     if [ -n "$2" ]; then
@@ -75,8 +86,7 @@ case $1 in
     exec qs -p "$root/bar/shell.qml" ipc call theme wallpaper "$file" ;;
 
   random)
-    now=$(cat "$shown" 2> /dev/null)
-    video=$(readlink "${now%.png}.video") && now=$video
+    now=$(in_use)
     name=$(while IFS= read -r one; do
       [ -f "$wallpapers/$one" ] && [ "$wallpapers/$one" != "$now" ] && printf '%s\n' "$one"
     done < <(cat "$favorites" 2> /dev/null) | shuf -n 1)
@@ -115,5 +125,5 @@ case $1 in
     [ -x "$mine" ] && "$mine" "$2" > /dev/null 2>&1
     exit 0 ;; # Empyrean has its colors, whatever became of the others
 
-  *) echo "usage: menu.sh wallpaper|random|clipboard|show FILE|colors FILE" >&2; exit 2 ;;
+  *) echo "usage: menu.sh files|thumbs NAME|frame NAME|pick [NAME]|random|clipboard|show FILE|colors FILE" >&2; exit 2 ;;
 esac

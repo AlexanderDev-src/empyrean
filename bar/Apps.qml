@@ -91,7 +91,7 @@ Singleton {
     }
 
     function show() {
-        Control.open = false;
+        Control.open = Walls.open = false;
         // Picked once: the window must not jump screens while it is open.
         if (!alive)
             screen = Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Quickshell.screens[0];

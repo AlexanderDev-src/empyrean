@@ -236,7 +236,7 @@ Singleton {
     }
 
     // One thing at a time over the windows.
-    readonly property bool covered: Control.open || Apps.open || Agenda.open || Settings.open
+    readonly property bool covered: Control.open || Apps.open || Agenda.open || Settings.open || Walls.open
     onCoveredChanged: if (covered) close()
     onPageChanged: if (page === "today") {
         Agenda.pick(Agenda.today);

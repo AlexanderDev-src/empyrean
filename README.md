@@ -18,7 +18,7 @@ A desktop for [Hyprland](https://hypr.land), drawn with [Quickshell](https://qui
 - **Dynamic island**, if you want it: the middle of the bar grows into what is going on, such as music, volume and notifications, and opens into the control center, the calendar, Wi-Fi, Bluetooth and sound. As a floating pill or hanging from the edge. Off, everything is in the classic bar
 - **Dock**: icons grow under the pointer; opacity, spacing and size are yours to set
 - **Two styles**: flat with square corners, or liquid glass
-- **Wallpaper**: pictures and videos, with favorites; [matugen](https://github.com/InioX/matugen) takes the colors from it
+- **Wallpaper**: pictures and videos, seen on the whole screen before you choose, with search and favorites; [matugen](https://github.com/InioX/matugen) takes the colors from it
 - **Lock screen**: a pane of glass slides over the desktop
 - **Calendar**: iCal links and Notion databases, with reminders before deadlines
 - **Window buttons**: close, minimize and zoom, if you want them

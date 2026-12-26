@@ -75,7 +75,8 @@ case "$*" in
   control) ipc control toggle home ;;
   notifications | wifi | sound) ipc control toggle "$1" ;;
   settings) ipc settings toggle home ;;
-  wallpaper | clipboard) exec "$root/menu.sh" "$1" ;;
+  wallpaper) ipc wallpaper toggle ;;
+  clipboard) exec "$root/menu.sh" clipboard ;;
   "workspace "[1-9]" move") hypr "hl.dsp.window.move({ workspace = \"$2\" })" ;;
   "workspace "[1-9]) hypr "hl.dsp.focus({ workspace = \"$2\" })" ;;
 

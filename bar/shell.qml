@@ -64,6 +64,11 @@ ShellRoot {
     }
 
     LazyLoader {
+        active: Walls.alive
+        WallpaperPicker {}
+    }
+
+    LazyLoader {
         active: Agenda.alive
         CalendarWindow {}
     }

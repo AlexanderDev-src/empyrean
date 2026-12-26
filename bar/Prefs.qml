@@ -21,7 +21,7 @@ Singleton {
                     choice("theme.style", ["ผิวของทุกอย่าง", "Surface of everything"], "solid", [["solid", ["เรียบ", "Flat"]], ["glass", ["Liquid glass", "Liquid glass"]]], { hypr: true, hint: ["ความทึบที่ยังไม่ได้แก้เองจะเปลี่ยนตาม", "Opacity you have not set yourself follows it"] }),
                     slider("frame.rounding", ["ความโค้งมุม", "Corner rounding"], 0, 0, 28, pixels, { hypr: true, hint: ["ทั้งหน้าต่าง Bar, Dock และเมนู", "Windows, bar, Dock and menus alike"] }) ] },
                 { title: null, items: [
-                    button("theme.image", ["ภาพหรือวิดีโอ", "Picture or video"], ["เลือก", "Choose"], () => Quickshell.execDetached([Quickshell.shellPath("../menu.sh"), "wallpaper"])),
+                    button("theme.image", ["ภาพหรือวิดีโอ", "Picture or video"], ["เลือก", "Choose"], () => Walls.show()),
                     choice("theme.colors", ["สี", "Colors"], "", [["design", ["ของธีม", "Empyrean"]], ["image", ["ตามภาพ", "From picture"]]], { get: () => Theme.fromImage ? "image" : "design", set: v => v === "image" ? Theme.useImage(Theme.wallpaper) : Theme.useDesignColors(), hint: ["สีเตือนไม่เปลี่ยนตามภาพ", "Warning colors never follow the picture"] }) ] } ] },
 
             { id: "bar", icon: "align-top", label: ["Bar", "Bar"], groups: [
