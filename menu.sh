@@ -113,8 +113,11 @@ case $1 in
     flock 9
     [ "$(cat "$shown")" = "$2" ] || exit 0
     pkill -x -F "$video_pid" mpvpaper 2> /dev/null # the same one, asked for twice
-    # -p: it stops while windows cover it
-    setsid mpvpaper -p -o "no-audio loop hwdec=auto panscan=1" '*' "$video" > /dev/null 2>&1 9>&- &
+    # A loop stops the picture for a moment at each start. A chain of the same video does not, as mpv reads ahead.
+    # shortcut: it still stops once in 100 rounds, use a longer chain if anyone sees it
+    round="%$(printf %s "$video" | wc -c)%$video;"
+    # -p: it stops while windows cover it. profile=fast: the usual scaling of a 4K video took most of a small GPU.
+    setsid mpvpaper -p -o "no-audio loop hwdec=auto panscan=1 profile=fast" '*' "edl://$(for _ in {1..100}; do printf %s "$round"; done)" > /dev/null 2>&1 9>&- &
     echo $! > "$video_pid" ;;
 
   colors)

@@ -14,7 +14,7 @@ for v in one two; do touch "$tmp/$v.mp4" "$tmp/$v.png"; ln -s "$tmp/$v.mp4" "$tm
 touch "$tmp/plain.jpg"
 failures=0
 is() { if [ "$2" = "$3" ]; then echo "PASS $1"; else echo "FAIL $1: got '$2' want '$3'"; failures=$((failures + 1)); fi; }
-films() { for p in $(playing); do tr '\0' '\n' < "/proc/$p/cmdline" | tail -n 1 | xargs basename; done | tr '\n' ' '; }
+films() { for p in $(playing); do tr '\0' '\n' < "/proc/$p/cmdline" | tail -n 1 | sed 's/;$//; s|.*/||'; done | tr '\n' ' '; }
 show() { "$lab/menu.sh" show "$tmp/$1"; }
 
 show one.png & show one.png & show one.png & wait; is "the same video asked for three times" "$(films)" "one.mp4 "
@@ -22,6 +22,15 @@ show two.png; is "another video" "$(films)" "two.mp4 "
 show one.png & sleep 1.45; show two.png & wait; is "another one while the first is starting" "$(films)" "two.mp4 "
 show plain.jpg; is "a picture ends the video" "$(films)" ""
 show one.png & sleep 0.3; show plain.jpg & wait; is "a picture before the video started" "$(films)" ""
+
+# The film is a chain of rounds, so that it does not stop where it starts again. The real mpv has to read it.
+odd=$tmp/'ฝน 50%; a,b=c.mp4'
+ffmpeg -v error -f lavfi -i testsrc=s=320x180:d=0.4 "$odd"; touch "$tmp/odd.png"; ln -s "$odd" "$tmp/odd.video"
+show odd.png; chain=$(tr '\0' '\n' < "/proc/$(playing)/cmdline" | tail -n 1)
+if command -v mpv > /dev/null; then
+  is "a hundred rounds in one film, whatever the name" "$(mpv --no-config --vo=null --frames=1 --term-playing-msg='=${=duration}' "$chain" 2>&1 | grep '^=')" "=40.000000"
+fi
+show plain.jpg
 
 # The list for the shell, and its small pictures.
 folder=$tmp/Pictures/Wallpapers; mkdir -p "$folder"
