@@ -20,6 +20,7 @@ Row {
                 sourceSize: Qt.size(width, height)
                 fillMode: Image.PreserveAspectCrop
                 cache: false
+                asynchronous: true // decoding a 4K wallpaper here froze the whole shell for 0.2 s a picture
             }
             Rectangle { width: parent.width; height: 8; color: Theme.glassBar }
             Rectangle { anchors.fill: parent; color: "#FF8A3C"; opacity: NightLight.active ? Config.get("night.temp") / 300 : 0 }

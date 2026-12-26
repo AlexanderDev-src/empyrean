@@ -16,6 +16,7 @@ ClippingRectangle {
         sourceSize.width: width
         fillMode: Image.PreserveAspectCrop
         cache: false
+        asynchronous: true // decoding a 4K wallpaper here froze the whole shell for 0.2 s a picture
     }
     Rectangle {
         width: parent.width
