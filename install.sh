@@ -36,6 +36,7 @@ needed=(
   awww matugen rofi kitty qt6ct ffmpeg ffmpegthumbnailer zenity
   grim slurp hyprpicker satty wl-clipboard cliphist jq curl libnotify xdg-user-dirs
   pipewire wireplumber networkmanager bluez upower brightnessctl playerctl bun
+  gtk4 gtk4-layer-shell cava
 )
 [ -z "$buttons" ] || needed+=(git base-devel)
 
@@ -56,7 +57,10 @@ fi
 say "2. Calendar"
 if command -v bun > /dev/null; then (cd "$here/calendar" && bun install --frozen-lockfile --silent) && echo "Ready. README.md says how to add yours."; else echo "Skipped: bun is not installed."; fi
 
-say "3. Your settings"
+say "3. Dynamic island"
+"$here/island/fetch.sh" || true # the classic bar needs nothing of it
+
+say "4. Your settings"
 mkdir -p "$config"
 xdg-user-dirs-update 2> /dev/null || true # screenshots and wallpapers live in Pictures
 if [ -n "$my_hypr" ]; then
@@ -70,7 +74,7 @@ fi
 if [ -e "$config/hyprland.lua" ]; then echo "From $config/hyprland.lua"; else echo "The defaults. Yours go in $config/hyprland.lua"; fi
 
 if [ -n "$buttons" ]; then
-  say "4. Window buttons"
+  say "5. Window buttons"
   "$here/session/plugin.sh" || echo "Not built. Everything else works without them."
 fi
 
