@@ -1,6 +1,7 @@
 pragma Singleton
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import Quickshell.Services.Notifications
 
 Singleton {
@@ -54,6 +55,31 @@ Singleton {
             a.notes.push(note);
         }
         return out;
+    }
+
+    // What the lock screen may show, newest first: what has not been read, and no more than was allowed.
+    function forLock(notes, mode) {
+        const open = mode === "off" ? [] : notes.filter(n => !dnd || n.urgency === NotificationUrgency.Critical);
+        const out = [];
+        for (const note of open) {
+            const app = appName(note), same = mode === "all" ? null : out.find(o => o.app === app);
+            if (same)
+                same.count++;
+            else
+                out.push({ app, count: 1, icon: glyph(note), time: Lang.time(new Date(times[note.id])), urgent: note.urgency === NotificationUrgency.Critical,
+                    title: mode === "all" ? note.summary : "", body: mode === "all" ? note.body.replace(/\s+/g, " ") : "" });
+        }
+        return out;
+    }
+
+    // The lock screen is another process and asks here. Nothing is written down, and nothing is put together while it is not there.
+    SocketServer {
+        active: true
+        path: Config.lockSocket
+        handler: Socket {
+            readonly property string news: connected ? JSON.stringify(root.forLock(root.all.filter(n => root.times[n.id] > root.seenAt), Config.get("lock.notes"))) : ""
+            onNewsChanged: if (news) { write(news + "\n"); flush(); }
+        }
     }
 
     function markSeen() {

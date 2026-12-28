@@ -144,7 +144,9 @@ Singleton {
                     toggle("idle.on", ["ล็อกและพักเครื่องเอง", "Lock and sleep by itself"], true, { hint: ["ไม่ทำงานตอนเล่นวิดีโอ", "Not while a video plays"] }),
                     stepper("idle.lock", ["ล็อก", "Lock after"], 8, 1, 60, [1, 2, 3, 5, 8, 10, 15, 20, 30, 45, 60], minutes),
                     stepper("idle.sleep", ["พักเครื่อง", "Sleep after"], 20, 5, 120, [5, 10, 15, 20, 30, 45, 60, 90, 120], minutes) ] },
-                { title: ["ตอนนี้", "Now"], items: [
+                { title: ["หน้าล็อก", "Lock screen"], items: [
+                    button("lock.face", ["รูปโปรไฟล์", "Profile picture"], ["เปลี่ยนรูป", "Change"], () => Face.pick(), { portrait: true, hint: ["เก็บไว้ที่ ~/.face", "Kept in ~/.face"] }),
+                    choice("lock.notes", ["การแจ้งเตือน", "Notifications"], "app", [["off", ["ไม่แสดง", "Off"]], ["app", ["แค่ชื่อแอป", "App only"]], ["all", ["ทั้งข้อความ", "With text"]]], { hint: ["ถ้าแสดงทั้งข้อความ คนที่เดินผ่านจะอ่านได้", "With text, anyone who walks by can read it"] }),
                     button("lock.now", ["หน้าล็อก", "Lock screen"], ["ล็อกเลย", "Lock now"], () => Quickshell.execDetached([Quickshell.shellPath("../power.sh"), "lock"])) ] } ] },
 
             { id: "backup", icon: "archive", label: ["สำรองและคืนค่า", "Backup and reset"], groups: [

@@ -4,6 +4,7 @@
 # menu.sh thumbs NAME   makes the small pictures that are missing, from NAME on, and prints each name
 # menu.sh frame NAME    prints a still picture of a video
 # menu.sh pick NAME     use this one; without a name, look somewhere else
+# menu.sh face [FILE]   makes it your picture, ~/.face
 # menu.sh random      another picture or video from the favorites
 # menu.sh clipboard   pick something copied before; it becomes the clipboard again
 # menu.sh show FILE     put a wallpaper on the screens (the shell calls this)
@@ -85,6 +86,16 @@ case $1 in
     esac
     exec qs -p "$root/bar/shell.qml" ipc call theme wallpaper "$file" ;;
 
+  face) # a picture of you, for the lock screen; without a file, asks for one
+    file=${2:-$(zenity --file-selection --filename="$(xdg-user-dir PICTURES)/" --file-filter='*.png *.jpg *.jpeg *.webp *.gif')} && [ -n "$file" ] || exit 0
+    new=$(mktemp "$HOME/.face.XXXXXX") && trap 'rm -f "$new"' EXIT || exit 1
+    ffmpeg -v error -nostdin -y -i "$file" -frames:v 1 -vf "crop='min(iw,ih)':'min(iw,ih)',scale='min(512,iw)':-1" -c:v png -f image2 -update 1 "$new" ||
+      { notify-send -a Empyrean "$(say "เปิดรูปนี้ไม่ได้" "This picture cannot be opened")"; exit 1; }
+    chmod 644 "$new"
+    before=${XDG_STATE_HOME:-$HOME/.local/state}/empyrean/face-before
+    [ ! -e "$HOME/.face" ] || { mkdir -p "${before%/*}" && cp "$HOME/.face" "$before"; } || exit 1 # the last one is kept
+    mv -f "$new" "$HOME/.face" ;;
+
   random)
     now=$(in_use)
     name=$(while IFS= read -r one; do
@@ -128,5 +139,5 @@ case $1 in
     [ -x "$mine" ] && "$mine" "$2" > /dev/null 2>&1
     exit 0 ;; # Empyrean has its colors, whatever became of the others
 
-  *) echo "usage: menu.sh files|thumbs NAME|frame NAME|pick [NAME]|random|clipboard|show FILE|colors FILE" >&2; exit 2 ;;
+  *) echo "usage: menu.sh files|thumbs NAME|frame NAME|pick [NAME]|face [FILE]|random|clipboard|show FILE|colors FILE" >&2; exit 2 ;;
 esac

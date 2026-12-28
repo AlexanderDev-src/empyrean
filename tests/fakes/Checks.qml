@@ -48,6 +48,15 @@ Item {
             Island.page = "";
             const note = (image, appIcon, app) => ({ id: 7, image, appIcon, appName: app, desktopEntry: "", summary: "", body: "", urgency: 1, actions: [] });
             is("the island: pictures of notifications never come from the web", [note("https://a.b/c.png", "http://a.b/d.png", "nobody"), note("file:///tmp/a b.png", "", "nobody"), note("image://qsimage/1/1", "", "nobody")].map(n => Island.picture(n)), ["", "file:///tmp/a%20b.png", ""]);
+            const told = (app, summary, urgency) => ({ id: summary, appName: app, desktopEntry: "", summary, body: "a\n\nb", urgency });
+            const three = [told("Chat", "Hi", 1), told("Mail", "Bill", 1), told("Chat", "Yo", 2)], locked = mode => Notes.forLock(three, mode);
+            const screen = Qt.createComponent("LockScreen.qml");
+            is("the lock screen: it can be loaded", screen.errorString(), "");
+            is("the lock screen: only what was allowed", [locked("off"), locked("app").map(n => [n.app, n.count, n.title + n.body]), locked("all").map(n => [n.title, n.body])], [[], [["Chat", 2, ""], ["Mail", 1, ""]], [["Hi", "a b"], ["Bill", "a b"], ["Yo", "a b"]]]);
+            is("the lock screen: the text stays private until asked for", Prefs.def(item("lock.notes")), "app");
+            Config.set("notify.dnd", true);
+            is("the lock screen: do not disturb leaves what is urgent", locked("all").map(n => n.title), ["Yo"]);
+            Config.set("notify.dnd", false);
             const player = (name, isPlaying, lengthSupported) => ({ name, isPlaying, lengthSupported });
             const [song, clip, quiet] = [player("song", true, true), player("clip", true, false), player("quiet", false, true)];
             is("the island: which player", [[[clip, song], null], [[song, clip], clip], [[clip, quiet], quiet], [[quiet], quiet], [[quiet], null], [[], song]].map(([all, now]) => Island.choose(all, now)?.name), ["song", "song", "clip", "quiet", undefined, undefined]);

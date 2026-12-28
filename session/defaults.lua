@@ -62,3 +62,6 @@ hl.on("hyprland.start", function()
   hl.exec_cmd("empyrean start")
   hl.exec_cmd("hypridle -c '" .. EMPYREAN .. "session/hypridle.conf'")
 end)
+
+-- The dialog that asks for a file: tiled, it would lie under the window that asked.
+hl.window_rule({ name = "empyrean-file-dialog", match = { class = "^xdg-desktop-portal-(gtk|kde)$" }, float = true, center = true, size = { 960, 600 } })

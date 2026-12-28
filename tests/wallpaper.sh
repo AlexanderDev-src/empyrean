@@ -49,5 +49,19 @@ is "nothing is made twice" "$(menu thumbs short.mp4)" ""
 touch -d '+1 minute' "$folder/a tall.jpg"; is "a changed picture gets a new one" "$(menu files | sed -n 3p)" "0 a tall.jpg"
 is "nothing left lying around" "$(find "$tmp/empyrean" -name '.new*')" ""
 
+# The picture of the person.
+export HOME=$tmp/home; mkdir "$HOME"
+printf '#!/bin/bash\ntouch "%s/told"\n' "$tmp" > "$tmp/notify-send"; chmod +x "$tmp/notify-send"
+look() { ffprobe -v error -show_entries stream=codec_name,width,height -of csv=p=0 -f image2 "$HOME/.face"; }
+menu face "$folder/b wide#1.png"; is "a square from the middle, not made larger" "$(look)" "png,300,300"
+first=$(md5sum < "$HOME/.face")
+menu face "$folder/broken.png"; is "a broken one changes nothing, and says so" "$? $(md5sum < "$HOME/.face") $(ls "$tmp/told")" "1 $first $tmp/told"
+menu face "$folder/a tall.jpg"; is "the last one is kept" "$(md5sum < "$tmp/empyrean/face-before")" "$first"
+printf '#!/bin/bash\nexit 1\n' > "$tmp/zenity"; chmod +x "$tmp/zenity"; now=$(md5sum < "$HOME/.face")
+menu face; is "nothing chosen, nothing changed" "$? $(md5sum < "$HOME/.face")" "0 $now"
+printf '#!/bin/bash\n' > "$tmp/zenity"; rm "$tmp/told"
+menu face; is "nor when the dialog was ended from outside" "$? $(md5sum < "$HOME/.face") $(ls "$tmp/told" 2> /dev/null)" "0 $now "
+is "nothing left in the home folder" "$(ls -A "$HOME")" .face
+
 echo "DONE failures=$failures"
 [ "$failures" = 0 ]

@@ -55,6 +55,18 @@ ShellRoot {
         }
     }
 
+    // From the shell, see Notes.qml. Without the shell there are none, and the lock screen works as always.
+    property var notes: []
+    Socket {
+        id: news
+        path: Config.lockSocket
+        connected: true
+        onConnectionStateChanged: if (!connected) again.start()
+        onError: again.start()
+        parser: SplitParser { onRead: line => { try { root.notes = JSON.parse(line); } catch (error) {} } }
+    }
+    Timer { id: again; interval: 2000; onTriggered: news.connected = true }
+
     function stir() {
         awake = true;
         rest.restart();

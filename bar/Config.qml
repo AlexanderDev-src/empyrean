@@ -7,6 +7,9 @@ import Quickshell.Io
 Singleton {
     id: root
     property var values: ({})
+    // Where the lock screen, a process of its own, asks the shell for notifications. The folder is the
+    // user's alone. The lab and the tests must not take the place of the real shell.
+    readonly property string lockSocket: Quickshell.env("XDG_RUNTIME_DIR") + "/empyrean-lock-" + Quickshell.env("WAYLAND_DISPLAY") + (Quickshell.env("EMPYREAN_LAB") ? "-lab" : "")
     property string broken: "" // text of a file we could not read, kept so saving does not lose it
     readonly property var changed: Prefs.items.filter(i => i.key in values && !i.get)
 

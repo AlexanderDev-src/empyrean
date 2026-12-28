@@ -19,7 +19,7 @@ A desktop for [Hyprland](https://hypr.land), drawn with [Quickshell](https://qui
 - **Dock**: icons grow under the pointer; opacity, spacing and size are yours to set
 - **Two styles**: flat with square corners, or liquid glass
 - **Wallpaper**: pictures and videos, seen on the whole screen before you choose, with search and favorites; [matugen](https://github.com/InioX/matugen) takes the colors from it
-- **Lock screen**: a pane of glass slides over the desktop
+- **Lock screen**: a pane of glass slides over the desktop, with your picture and what came in; how much of a notification it shows is up to you
 - **Calendar**: iCal links and Notion databases, with reminders before deadlines
 - **Window buttons**: close, minimize and zoom, if you want them
 - **Right click on the desktop**: Settings, and a random wallpaper from your favorites
@@ -76,7 +76,7 @@ hl.bind("SUPER + W", hl.dsp.exec_cmd("firefox"))
 ## Extras
 
 - **Wallpapers** are read from `Pictures/Wallpapers`. Videos need `mpvpaper`, from the AUR.
-- **Profile picture**: `~/.face`
+- **Profile picture**: Settings, Power and lock. It is the file `~/.face`, cut to a square
 - **Calendar**: put your links, one per line, in `~/.local/state/empyrean/calendar/links.json` as `{"urls": "https://...ics\nnotion:https://..."}`. Notion also needs an integration secret in `notion-token` beside it. Both are secrets: `chmod 600` them.
 - **Colors for other apps**: an executable `~/.config/empyrean/on-wallpaper` is run with the picture each time it changes.
 

@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Effects
 import Quickshell
 import Quickshell.Services.UPower
-import Quickshell.Widgets
 
 Item {
     id: root
@@ -150,6 +149,54 @@ Item {
             }
         }
 
+        // What came in, between the clock and the person, as many as fit.
+        Column {
+            id: news
+            readonly property var all: root.lock.notes
+            readonly property int fit: Math.max(0, Math.floor((person.y - y - 44) / (all.some(n => n.body) ? 88 : 70))) // a card and the space below it
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: time.y + time.height + 28 * root.unit
+            spacing: 8
+
+            Repeater {
+                model: news.all.slice(0, news.fit)
+                Item {
+                    id: card
+                    required property var modelData
+                    readonly property string more: modelData.title || Lang.t(modelData.count + " รายการ", modelData.count === 1 ? "1 notification" : modelData.count + " notifications")
+                    width: 380
+                    height: words.height + 22
+                    Accessible.role: Accessible.StaticText
+                    Accessible.name: [modelData.app, more, modelData.body, modelData.time].filter(t => t).join(", ")
+
+                    Rectangle { id: slab; width: card.width; height: card.height; radius: 16 }
+                    Glass { anchors.fill: parent; shape: slab; wall: backdrop; origin: Qt.point(news.x + card.x, sheet.y + news.y + card.y); tint: "black"; solid: 0.34; depth: 9; frost: 20 }
+                    Icon { x: 16; anchors.verticalCenter: parent.verticalCenter; name: card.modelData.icon; fill: true; font.pixelSize: 24; color: card.modelData.urgent ? Theme.warn : "white" }
+                    Column {
+                        id: words
+                        anchors { left: parent.left; leftMargin: 54; right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter }
+                        Item {
+                            width: parent.width
+                            height: 18
+                            Caption { width: parent.width - when.width - 8; text: card.modelData.app; color: Qt.rgba(1, 1, 1, 0.78); elide: Text.ElideRight }
+                            Caption { id: when; anchors.right: parent.right; text: card.modelData.time; color: Qt.rgba(1, 1, 1, 0.78) }
+                        }
+                        Strong { width: parent.width; text: card.more; color: "white"; elide: Text.ElideRight; maximumLineCount: 1 }
+                        Caption { visible: text !== ""; width: parent.width; text: card.modelData.body; color: Qt.rgba(1, 1, 1, 0.86); elide: Text.ElideRight; maximumLineCount: 1 }
+                    }
+                }
+            }
+            Label {
+                readonly property int rest: news.all.slice(news.fit).reduce((sum, n) => sum + n.count, 0)
+                visible: rest > 0
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: Lang.t("อีก " + rest + " รายการ", rest + " more")
+                color: "white"
+                layer.enabled: true
+                layer.effect: Soft {}
+            }
+        }
+
         // Top right, as on the bar: keyboard, battery, Wi-Fi.
         Row {
             id: status
@@ -191,20 +238,11 @@ Item {
         Column {
             id: person
             readonly property string user: Quickshell.env("USER") ?? ""
-            readonly property string picture: "file://" + Quickshell.env("HOME") + "/.face"
             anchors.horizontalCenter: parent.horizontalCenter
             y: parent.height - 262 * root.unit
             spacing: 10
 
-            ClippingRectangle {
-                anchors.horizontalCenter: parent.horizontalCenter
-                width: 72 * root.unit
-                height: width
-                radius: width / 2
-                color: Qt.rgba(1, 1, 1, 0.24)
-                Label { anchors.centerIn: parent; visible: face.status !== Image.Ready; text: person.user.charAt(0).toUpperCase(); color: "white"; font { pixelSize: 30 * root.unit; weight: 600 } lineHeight: 40 * root.unit }
-                Image { id: face; anchors.fill: parent; source: person.picture; sourceSize: Qt.size(192, 192); fillMode: Image.PreserveAspectCrop; mipmap: true }
-            }
+            Portrait { anchors.horizontalCenter: parent.horizontalCenter; width: 72 * root.unit; color: Qt.rgba(1, 1, 1, 0.24) }
             Strong {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: person.user.split(/[_.-]/).map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(" ")

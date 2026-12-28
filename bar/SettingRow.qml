@@ -68,13 +68,18 @@ Item {
     }
     Component {
         id: buttonControl
-        Press {
-            id: press
-            width: action.implicitWidth + 32
-            lit: root.item.lit ?? false
-            label: root.name + ", " + action.text
-            onClicked: root.item.run()
-            Strong { id: action; anchors.centerIn: parent; text: Prefs.text(root.item.action); color: root.item.danger ? Theme.alert : press.fg }
+        Row {
+            spacing: 12
+            Loader { active: root.item.portrait ?? false; visible: active; anchors.verticalCenter: parent.verticalCenter; sourceComponent: Portrait { width: 40 } }
+            Press {
+                id: press
+                anchors.verticalCenter: parent.verticalCenter
+                width: action.implicitWidth + 32
+                lit: root.item.lit ?? false
+                label: root.name + ", " + action.text
+                onClicked: root.item.run()
+                Strong { id: action; anchors.centerIn: parent; text: Prefs.text(root.item.action); color: root.item.danger ? Theme.alert : press.fg }
+            }
         }
     }
 }
