@@ -4,6 +4,7 @@ Item {
     property int i: 0
     Cable { id: wires; settle: 100 }
     property int bad: 0
+    Item { id: stage }
     function is(what, got, want) { const ok = JSON.stringify(got) === JSON.stringify(want); if (!ok) bad++; console.log((ok ? "PASS " : "FAIL ") + what + (ok ? "" : " got " + JSON.stringify(got) + " want " + JSON.stringify(want))) }
     readonly property var n: MockNet.nets
     readonly property var d: MockBt.devs
@@ -24,7 +25,7 @@ Item {
         },
         () => {
             const item = k => Prefs.byKey[k];
-            is("hand-edited values are checked", [Prefs.clean(item("bar.height"), 9000), Prefs.clean(item("bar.height"), "x"), Prefs.clean(item("bar.title"), 1), Prefs.clean(item("notify.corner"), "up")], [56, 42, true, "right"]);
+            is("hand-edited values are checked", [Prefs.clean(item("bar.height"), 9000), Prefs.clean(item("bar.height"), "x"), Prefs.clean(item("bar.percent"), 1), Prefs.clean(item("notify.corner"), "up")], [56, 42, true, "right"]);
             const next = (k, v) => [Prefs.next(item(k), v, -1), Prefs.next(item(k), v, 1)];
             is("steps: even, from a value between two, at the ends, and along a list", [next("dock.size", 40), next("dock.size", 41), next("bar.height", 32), next("bar.height", 56), next("idle.lock", 8), next("idle.lock", 9), next("idle.lock", 60)], [[36, 44], [37, 45], [32, 34], [54, 56], [5, 10], [8, 10], [45, 60]]);
             is("steps: every default can be reached and is allowed", Prefs.items.filter(i => i.type === "stepper").filter(i => Prefs.clean(i, Prefs.def(i)) !== Prefs.def(i) || (i.stops && !i.stops.includes(i.def))).map(i => i.key), []);
@@ -63,6 +64,46 @@ Item {
             is("wallpapers: by kind and by name", [["all", ""], ["pictures", ""], ["videos", ""], ["all", " RED "]].map(([kind, text]) => Walls.filter(["red.jpg", "Blue.MP4", "dark-red.png"], kind, text).length), [3, 2, 1, 2]);
             is("wallpapers: any name can be an address", Walls.url("/a b/50% #1?.jpg"), "file:///a%20b/50%25%20%231%3F.jpg");
             is("only changes are stored", [Config.set("bar.height", 50), Config.values, Config.get("bar.height"), Config.set("bar.height", 42), Config.values], [undefined, { "bar.height": 50 }, 50, undefined, {}]);
+            const layout = v => Prefs.clean(item("bar.layout"), v), usual = Prefs.def(item("bar.layout"));
+            is("bar: the usual one has every part but the new ones", Object.keys(Prefs.barParts).filter(p => !Prefs.barZones.some(z => usual[z].includes(p))), ["settings", "music"]);
+            is("bar: a part that is moved, and one that is left out", layout({ left: ["clock"], middle: [], right: ["tray", "workspaces"] }), { left: ["clock"], middle: [], right: ["tray", "workspaces"] });
+            is("bar: hand-edited, only parts we have, each once", layout({ left: ["clock", "nope", 7, "constructor", "clock"], right: ["tray", "clock"], top: ["bell"] }), { left: ["clock"], middle: [], right: ["tray"] });
+            is("bar: hand-edited until nothing is left, the usual one", ["x", null, [], {}, { left: "clock" }, { left: ["nope"] }].map(v => JSON.stringify(layout(v)) === JSON.stringify(usual)), Array(6).fill(true));
+            is("bar: neighbours that open the same thing are one button", [usual.middle, usual.right, ["sound", "tray", "battery", "clock", "bell"]].map(z => Prefs.barCells(z)), [["clock weather"], ["tray", "bell", "keyboard network sound battery"], ["sound", "tray", "battery", "clock", "bell"]]);
+            is("bar: moved back by hand, nothing is stored", [Config.set("bar.layout", { left: ["clock"], middle: [], right: [] }), Config.get("bar.layout").left, Config.set("bar.layout", JSON.parse(JSON.stringify(usual))), Config.values], [undefined, ["clock"], undefined, {}]);
+            is("bar: a part is found by its name", ["window title", "ชื่อหน้าต่าง"].map(q => Prefs.search(q)[0]?.key), ["bar.layout", "bar.layout"]);
+            const none = { left: [], middle: [], right: [] }, two = { left: ["tray", "bell"], middle: [], right: ["clock"] };
+            is("bar: all parts can be hidden", layout(none), none);
+            is("bar: a part is dropped in its own zone, in another one, and off the bar", [Prefs.barMove(two, "tray", "left", 1), Prefs.barMove(two, "bell", "right", 0), Prefs.barMove(two, "clock", "", 0), two.left],
+                [{ left: ["bell", "tray"], middle: [], right: ["clock"] }, { left: ["tray"], middle: [], right: ["bell", "clock"] }, { left: ["tray", "bell"], middle: [], right: [] }, ["tray", "bell"]]);
+            const step = (part, way) => Prefs.barStep(two, part, way);
+            is("bar: with the arrow keys, along a zone and into the next", [step("tray", 1).left, step("bell", 1).middle, step("clock", -1).middle, step("tray", -1), step("clock", 1)], [["bell", "tray"], ["bell"], ["clock"], two, two]);
+            is("bar: a hidden part goes to its usual zone, a new one to the right", [step("sound", 1).right, step("sound", -1).right, step("title", 1).left, step("settings", 1).right], [["clock", "sound"], ["clock", "sound"], ["tray", "bell", "title"], ["clock", "settings"]]);
+            is("bar: which slot is under the pointer", [[5, 5], [150, 5], [5, 45], [5, 500], [-9, -9]].map(([x, y]) => Prefs.barSlot(x, y, 110, 40, 2, 3)), [0, 1, 2, 3, 0]);
+            Config.values = { "bar.title": false };
+            is("bar: a title turned off before 0.10 stays off, and can be put back", [Config.get("bar.layout").left, Config.set("bar.layout", usual), Config.get("bar.layout").left], [["workspaces"], undefined, ["workspaces", "title"]]);
+            Config.values = {};
+            is("bar: every part has a name in both languages, a known icon, and all but the title, the gear and the music have options", Object.keys(Prefs.barParts).filter(p => !["title", "settings", "music"].includes(p)).filter(p => { const i = Prefs.barParts[p]; return i.label.length !== 2 || !Island.glyph(i.icon) || Prefs.pages.find(g => g.id === "bar").groups.filter(g => g.part === p).length !== 1; }), []);
+            const side = (parts, kind, zone) => { Config.values = parts ? { "bar.layout": Object.assign({}, none, parts) } : {}; return Control.sideOf(kind, zone); };
+            is("panels: where they always were", [side(null, "home"), side(null, "notifications"), side({}, "home"), side({}, "notifications")], ["right", "middle", "right", "middle"]);
+            is("panels: under the button that was pressed", [side(null, "home", "left"), side({ left: ["sound"], right: ["battery"] }, "home", "right")], ["left", "right"]);
+            is("panels: opened by a key, where their parts are", [side({ left: ["battery"], right: ["clock"] }, "home"), side({ left: ["battery"], right: ["clock"] }, "notifications")], ["left", "right"]);
+            Config.values = {};
+            Config.values = { "bar.layout": Object.assign({}, none, { left: ["music"] }) };
+            const strip = Qt.createComponent("BarZone.qml").createObject(stage, { bar: { full: true, monitor: null, focused: null }, zone: "left" }), music = strip.children.find(c => c.item)?.item;
+            const real = Island.player, tune = { trackTitle: "Song\nTwo", trackArtist: "Band", identity: "Player", isPlaying: true, canTogglePlaying: true, pressed: 0, togglePlaying() { this.pressed++; } };
+            Island.player = null;
+            const silent = music?.shown;
+            Island.player = tune;
+            const sings = [music?.shown, music?.label.includes("Song Two")];
+            music?.clicked();
+            Island.player = Object.assign({}, tune, { trackTitle: "", isPlaying: false });
+            is("bar: the music, only while there is some, and a click stops it", [silent, sings, Island.player.pressed, music?.label.includes("Player")], [false, [true, true], 1, true]);
+            Island.player = real;
+            strip.destroy();
+            Config.values = {};
+            for (const file of ["BarZone.qml", "BarEditor.qml"])
+                is("bar: can be loaded: " + file, Qt.createComponent(file).errorString(), "");
             is("audio devices: short names", ["Ryzen HD Audio Controller Speaker", "HyperX SoloCast Analog Stereo"].map(d => Sound.name({ description: d })), ["Ryzen Speaker", "HyperX SoloCast Analog Stereo"]);
             const sound = (id, binary, title, volume) => ({ id, name: binary, properties: { "application.process.binary": binary, "application.name": binary, "media.name": title }, audio: { volume, muted: true } });
             const tabs = [sound(1, "xbrowser", "One", 1), sound(2, "xbrowser", "Two", 0.5)], apps = Sound.byApp([...tabs, sound(3, "aplayer", "aplayer · Song", 1)]);

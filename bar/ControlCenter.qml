@@ -6,11 +6,12 @@ import Quickshell.Wayland
 
 PanelWindow {
     id: window
-    // Control center in the right corner; notifications centered under the clock.
+    // On the side of the button that opened it: usually the control center in the right corner, and
+    // notifications centered under the clock.
     readonly property bool notes: Control.page === "notifications"
     screen: Control.bar?.screen ?? Quickshell.screens[0]
     WlrLayershell.namespace: "empyrean-panel"
-    anchors { top: true; right: !window.notes; bottom: true }
+    anchors { top: true; left: Control.side === "left"; right: Control.side === "right"; bottom: true }
     exclusiveZone: 0
     implicitWidth: notes ? 890 : 460 // the panel plus room for its shadow
     color: "transparent"
@@ -38,7 +39,7 @@ PanelWindow {
         readonly property bool shown: ready && Control.open
         Component.onCompleted: ready = true
 
-        x: window.notes ? (parent.width - width) / 2 : parent.width - width - 6
+        x: Control.side === "left" ? 6 : Control.side === "right" ? parent.width - width - 6 : (parent.width - width) / 2
         y: shown ? 6 : -2
         width: window.notes ? 730 : 380
         height: page.implicitHeight + 20

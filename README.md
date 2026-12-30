@@ -14,7 +14,7 @@ A desktop for [Hyprland](https://hypr.land), drawn with [Quickshell](https://qui
 
 ## What is in it
 
-- **Bar**: workspaces as app icons, numbers, circles or dots; tray icons, weather, battery, keyboard layout
+- **Bar**: workspaces as app icons, numbers, circles or dots; tray icons, weather, battery, keyboard layout. Drag each part to the left, middle or right, or hide it; a button for Settings and the music that plays wait among the hidden ones
 - **Dynamic island**, if you want it: the middle of the bar grows into what is going on, such as music, volume and notifications, and opens into the control center, the calendar, Wi-Fi, Bluetooth and sound. As a floating pill or hanging from the edge, solid or as clear as you like. Off, everything is in the classic bar
 - **Dock**: icons grow under the pointer; opacity, spacing and size are yours to set
 - **Two styles**: flat with square corners, or liquid glass

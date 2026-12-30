@@ -8,6 +8,7 @@ Singleton {
     id: root
     property bool open: false
     property string page: "home"
+    property string part: "workspaces" // of the bar, whose options show
 
     function show(name) {
         page = Prefs.pages.some(p => p.id === name) ? name : "home";

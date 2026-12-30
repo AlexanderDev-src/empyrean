@@ -13,6 +13,13 @@ Singleton {
     property string page: "home"
     property var bars: []
     property var bar: null // the bar it was opened from
+    property string side: "right" // of the screen, where the panel is: a zone of the bar
+    function kind(name) { return name === "notifications" ? name : "home"; }
+    // Under the button that was pressed. Opened by a key, where the parts are that open it.
+    function sideOf(kind, zone) {
+        const layout = Config.get("bar.layout");
+        return zone || (Prefs.barZones.find(z => layout[z].some(p => Prefs.barParts[p].opens === kind)) ?? (kind === "home" ? "right" : "middle"));
+    }
     function here() { return bars.find(b => b.monitor === Hyprland.focusedMonitor) ?? bars[0] ?? null; }
 
     // "from" is that bar. Without one, such as from a command, it is the one on the screen in use.
@@ -22,8 +29,11 @@ Singleton {
         open = false;
         Island.close();
     }
-    function show(name, from) {
-        bar = from ?? here();
+    function show(name, from, zone) {
+        const to = from ?? here();
+        if (zone || !open || to !== bar || kind(page) !== kind(name)) // another page of the same panel stays in place
+            side = sideOf(kind(name), zone);
+        bar = to;
         if (pages[name]) {
             open = false;
             Island.show(pages[name], bar.screen.name);
@@ -34,14 +44,13 @@ Singleton {
         open = true;
     }
 
-    function toggle(name, from) {
+    function toggle(name, from, zone) {
         if (pages[name] && Island.page === pages[name])
             return Island.close();
-        const sameKind = (page === "notifications") === (name === "notifications");
-        if (open && sameKind && (from ?? here()) === bar)
+        if (open && kind(page) === kind(name) && (from ?? here()) === bar)
             open = false;
         else
-            show(name, from);
+            show(name, from, zone);
     }
 
     IpcHandler {

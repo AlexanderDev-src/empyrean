@@ -20,7 +20,7 @@ Singleton {
 
     function set(key, value) {
         const next = Object.assign({}, values);
-        if (value === Prefs.def(Prefs.byKey[key]))
+        if (JSON.stringify(value) === JSON.stringify(Prefs.def(Prefs.byKey[key]))) // some are lists
             delete next[key];
         else
             next[key] = value;

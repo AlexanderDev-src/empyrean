@@ -29,7 +29,7 @@ Item {
 
         Loader {
             anchors.verticalCenter: parent.verticalCenter
-            sourceComponent: ({ switch: switchControl, slider: sliderControl, stepper: stepperControl, choice: choiceControl, place: placeControl, button: buttonControl })[root.item.type]
+            sourceComponent: ({ switch: switchControl, slider: sliderControl, stepper: stepperControl, choice: choiceControl, place: placeControl, button: buttonControl, bar: barControl })[root.item.type]
         }
     }
 
@@ -65,6 +65,10 @@ Item {
             onAccepted: Weather.searchPlace(text)
             onEscaped: text = ""
         }
+    }
+    Component {
+        id: barControl
+        TextButton { enabled: root.item.key in Config.values; label: Lang.t("คืนค่า", "Reset"); onClicked: root.write(Prefs.def(root.item)) }
     }
     Component {
         id: buttonControl

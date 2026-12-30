@@ -25,10 +25,23 @@ Singleton {
                     choice("theme.colors", ["สี", "Colors"], "", [["design", ["ของธีม", "Empyrean"]], ["image", ["ตามภาพ", "From picture"]]], { get: () => Theme.fromImage ? "image" : "design", set: v => v === "image" ? Theme.useImage(Theme.wallpaper) : Theme.useDesignColors(), hint: ["สีเตือนไม่เปลี่ยนตามภาพ", "Warning colors never follow the picture"] }) ] } ] },
 
             { id: "bar", icon: "align-top", label: ["Bar", "Bar"], groups: [
+                { title: ["ชิ้นบน Bar", "Parts of the bar"], below: "BarEditor.qml", items: [
+                    { type: "bar", key: "bar.layout", label: ["ตำแหน่งของแต่ละชิ้น", "Where each part is"], def: () => Config.values["bar.title"] === false ? titleless : usualBar, options: Object.keys(barParts).map(p => [p, barParts[p].label]), hint: ["ลากเพื่อย้าย ลากลงแถวล่างเพื่อซ่อน กดเพื่อดูตัวเลือก", "Drag to move, drag below to hide, click for options"] } ] },
+                partGroup("workspaces", { below: "BarPreview.qml", items: [
+                    choice("bar.spaces", ["แสดงเป็น", "Shown as"], "icons", [["icons", ["ไอคอนแอป", "App icons"]], ["numbers", ["ตัวเลข", "Numbers"]], ["circles", ["วงกลม", "Circles"]], ["dots", ["จุด", "Dots"]]]),
+                    stepper("bar.workspaces", ["จำนวน", "How many"], 6, 1, 10, 1, v => "" + v) ] }),
+                partGroup("clock", { items: [
+                    choice("bar.clock", ["รูปแบบเวลา", "Clock"], "24", [["24", ["24 ชม.", "24 h"]], ["12", ["12 ชม.", "12 h"]]]) ] }),
+                partGroup("tray", { items: [
+                    stepper("bar.tray", ["ไอคอนแอปเบื้องหลัง", "Background app icons"], 3, 0, 10, 1, v => "" + v, { hint: ["ที่เกินจะอยู่หลังลูกศร", "The rest are behind the arrow"] }) ] }),
+                partGroup("battery", { items: [
+                    toggle("bar.percent", ["ตัวเลขแบต", "Battery number"], true) ] }),
+                ...["weather", "bell", "keyboard", "network", "sound"].map(part => partGroup(part, { dynamic: () => [
+                    button("part." + part, ["ตัวเลือกทั้งหมด", "All options"], ["เปิดหน้านี้", "Open page"], () => Settings.page = barParts[part].page)] })),
                 { title: ["หน้าตา", "Look"], items: [
                     stepper("bar.height", ["ความสูง Bar", "Bar height"], 42, 32, 56, 2, pixels),
                     slider("bar.opacity", ["ความทึบ Bar", "Bar opacity"], () => glass ? 24 : 58, 0, 100, percent, { hypr: true }),
-                    choice("bar.clock", ["รูปแบบเวลา", "Clock"], "24", [["24", ["24 ชม.", "24 h"]], ["12", ["12 ชม.", "12 h"]]]) ] },
+                    toggle("bar.secondFull", ["แสดงครบบนจอที่สอง", "Show everything on the second screen"], true, { hint: ["ถ้าปิด จอที่สองจะมีแค่ workspace กับเวลา", "Without it, that screen has only workspaces and the time"] }) ] },
                 { title: ["ตรงกลาง", "Middle"], items: [
                     toggle("island.on", ["Dynamic island", "Dynamic island"], false, { hint: ["เวลาและอากาศอยู่ในเม็ดที่ขยับได้ ปิดไว้จะเป็น Bar แบบเดิม", "The time and weather in a shape that moves. Off is the classic bar"], describe: v => v && !Island.shown ? Lang.t("ยังเปิดไม่ได้ ลองรัน install.sh อีกครั้ง", "It does not start. Run install.sh again") : "" }) ] },
                 { when: () => Config.get("island.on"), items: [
@@ -36,15 +49,7 @@ Singleton {
                     choice("island.corners", ["มุม", "Corners"], "round", [["round", ["โค้ง", "Round"]], ["square", ["เหลี่ยม", "Square"]]]),
                     slider("island.opacity", ["ความทึบ", "Opacity"], () => glass ? 44 : 100, 0, 100, percent, { hint: ["ยิ่งน้อยยิ่งเห็นวอลเปเปอร์ข้างหลัง ที่ 0% ยังมี blur ให้อ่านออก", "Less shows more of the wallpaper. At 0% the blur stays, so that you can read it"] }),
                     toggle("island.music", ["แสดงเพลงที่เล่นอยู่", "Show the music that plays"], true),
-                    toggle("island.notes", ["แจ้งเตือนเด้งใน island", "Notifications pop out of it"], true, { hint: ["ปิดแล้วจะเด้งที่มุมจอเหมือนเดิม", "Off, they pop up at the edge of the screen as before"] }) ] },
-                { title: ["เวิร์กสเปซ", "Workspaces"], below: "BarPreview.qml", items: [
-                    choice("bar.spaces", ["แสดงเป็น", "Shown as"], "icons", [["icons", ["ไอคอนแอป", "App icons"]], ["numbers", ["ตัวเลข", "Numbers"]], ["circles", ["วงกลม", "Circles"]], ["dots", ["จุด", "Dots"]]]),
-                    stepper("bar.workspaces", ["จำนวน", "How many"], 6, 1, 10, 1, v => "" + v) ] },
-                { title: ["สิ่งที่แสดง", "What it shows"], items: [
-                    stepper("bar.tray", ["ไอคอนแอปเบื้องหลัง", "Background app icons"], 3, 0, 10, 1, v => "" + v, { hint: ["ที่เกินจะอยู่หลังลูกศร", "The rest are behind the arrow"] }),
-                    toggle("bar.title", ["ชื่อหน้าต่างที่ใช้อยู่", "Title of the current window"], true),
-                    toggle("bar.percent", ["ตัวเลขแบต", "Battery number"], true),
-                    toggle("bar.secondFull", ["แสดงครบบนจอที่สอง", "Show everything on the second screen"], true, { hint: ["ถ้าปิด จอที่สองจะมีแค่ workspace กับเวลา", "Without it, that screen has only workspaces and the time"] }) ] } ] },
+                    toggle("island.notes", ["แจ้งเตือนเด้งใน island", "Notifications pop out of it"], true, { hint: ["ปิดแล้วจะเด้งที่มุมจอเหมือนเดิม", "Off, they pop up at the edge of the screen as before"] }) ] } ] },
 
             { id: "launcher", icon: "squares-four", label: ["Launcher", "Launcher"], groups: [
                 { title: ["การค้นหา", "Search"], items: [
@@ -171,6 +176,61 @@ Singleton {
     readonly property var noScreens: ({})
     readonly property var usualApps: ["kitty", "firefox", "brave-browser", "org.kde.dolphin", "org.gnome.Nautilus", "code", "dev.zed.Zed"] // ones not installed are left out
 
+    // What can be on the bar. "opens" is what a click on it opens: neighbours that open the same are one
+    // button. "page" is the page of Settings with its options, for one that has none on the page of the bar.
+    readonly property var barParts: ({
+        workspaces: { icon: "squares-four", label: ["เวิร์กสเปซ", "Workspaces"] },
+        title: { icon: "app-window", label: ["ชื่อหน้าต่าง", "Window title"] },
+        clock: { icon: "calendar-blank", label: ["เวลา", "Clock"], opens: "notifications" },
+        weather: { icon: "cloud-sun", label: ["อากาศ", "Weather"], opens: "notifications", page: "weather" },
+        tray: { icon: "archive", label: ["แอปเบื้องหลัง", "Tray"] },
+        bell: { icon: "bell", label: ["แจ้งเตือน", "Unread"], page: "notifications" },
+        keyboard: { icon: "keyboard", label: ["ภาษา", "Language"], opens: "home", page: "keyboard" },
+        network: { icon: "wifi-high", label: ["เครือข่าย", "Network"], opens: "home", page: "net" },
+        sound: { icon: "speaker-high", label: ["เสียง", "Sound"], opens: "home", page: "sound" },
+        battery: { icon: "battery-high", label: ["แบต", "Battery"], opens: "home" },
+        // These are hidden until asked for.
+        settings: { icon: "gear-six", label: ["ตั้งค่า", "Settings"] },
+        music: { icon: "music-notes", label: ["เพลง", "Music"] }
+    })
+    readonly property var barZones: ["left", "middle", "right"]
+    readonly property var usualBar: ({ left: ["workspaces", "title"], middle: ["clock", "weather"], right: ["tray", "bell", "keyboard", "network", "sound", "battery"] })
+    readonly property var titleless: Object.assign({}, usualBar, { left: ["workspaces"] }) // "bar.title" was a setting until 0.9
+
+    // The options of one part, shown while it is the chosen one.
+    function partGroup(part, group) { return Object.assign({ part, title: barParts[part].label, when: () => Settings.part === part }, group); }
+
+    // The layout with that part somewhere else. In no zone, it is hidden.
+    function barMove(layout, part, zone, at) {
+        const out = {};
+        for (const z of barZones)
+            out[z] = layout[z].filter(p => p !== part);
+        out[zone]?.splice(at, 0, part);
+        return out;
+    }
+    // One step to the right (way 1) or left (way -1), into the next zone at the end of one.
+    function barStep(layout, part, way) {
+        const zone = barZones.find(z => layout[z].includes(part));
+        if (!zone) {
+            const usual = barZones.find(z => usualBar[z].includes(part)) ?? "right";
+            return barMove(layout, part, usual, layout[usual].length);
+        }
+        const at = layout[zone].indexOf(part) + way, next = barZones[barZones.indexOf(zone) + way];
+        if (at >= 0 && at < layout[zone].length)
+            return barMove(layout, part, zone, at);
+        return next ? barMove(layout, part, next, way > 0 ? 0 : layout[next].length) : layout;
+    }
+    // Which of the slots, in rows of "columns", is at that point. After the last there is one more.
+    function barSlot(x, y, width, height, columns, count) {
+        const column = Math.max(0, Math.min(columns - 1, Math.floor(x / width)));
+        return Math.min(count, Math.max(0, Math.floor(y / height)) * columns + column);
+    }
+
+    // ["tray", "sound", "battery"] -> ["tray", "sound battery"]
+    function barCells(parts) {
+        return parts.reduce((cells, part, i) => barParts[part].opens && barParts[part].opens === barParts[parts[i - 1]]?.opens ? [...cells.slice(0, -1), cells[cells.length - 1] + " " + part] : [...cells, part], []);
+    }
+
     // QML's JavaScript has no flatMap.
     function flat(list, each) { return [].concat(...list.map(each)); }
 
@@ -208,6 +268,13 @@ Singleton {
             return value && /^[\w .+-]+$/.test(value.theme) && value.size >= 16 && value.size <= 96 ? { theme: value.theme, size: Math.round(value.size) } : def(item);
         if (item.type === "apps")
             return Array.isArray(value) ? value.filter(id => typeof id === "string") : def(item);
+        if (item.type === "bar") {
+            const left = Object.keys(barParts), good = {}; // each part has one place, the first that names it
+            for (const zone of barZones)
+                good[zone] = (Array.isArray(value?.[zone]) ? value[zone] : []).filter(p => left.includes(p) && left.splice(left.indexOf(p), 1));
+            const bare = barZones.every(z => Array.isArray(value?.[z]) && value[z].length === 0); // all hidden, on purpose
+            return bare || barZones.some(z => good[z].length > 0) ? good : def(item);
+        }
         if (item.type === "monitors") {
             const good = {};
             for (const name in value)

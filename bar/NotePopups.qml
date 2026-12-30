@@ -10,9 +10,9 @@ PanelWindow {
     WlrLayershell.layer: WlrLayer.Overlay
     // Steps aside when the control center is open on the same corner.
     readonly property string corner: Config.get("notify.corner")
-    readonly property bool aside: corner === "right" && Control.open && Control.page !== "notifications" && Control.bar?.screen === screen
+    readonly property int aside: Control.open && Control.page !== "notifications" && Control.side === corner && Control.bar?.screen === screen ? 386 : 0
     anchors { top: true; right: corner === "right"; left: corner === "left"; bottom: true }
-    margins.right: aside ? 386 : 0
+    margins { left: corner === "left" ? aside : 0; right: corner === "right" ? aside : 0 }
     exclusiveZone: 0
     implicitWidth: 460
     color: "transparent"

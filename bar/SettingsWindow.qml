@@ -166,7 +166,7 @@ FloatingWindow {
                 showPage: true
             }
             Repeater {
-                model: window.query ? [] : [...window.page.groups, ...(window.page.more?.() ?? [])].filter(g => !g.when || g.when())
+                model: ScriptModel { values: window.query ? [] : [...window.page.groups, ...(window.page.more?.() ?? [])].filter(g => !g.when || g.when()) } // keeps the ones that stay
                 SettingsBox {
                     required property var modelData
                     width: main.width
