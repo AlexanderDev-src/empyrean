@@ -191,7 +191,9 @@ Singleton {
         battery: { icon: "battery-high", label: ["แบต", "Battery"], opens: "home" },
         // These are hidden until asked for.
         settings: { icon: "gear-six", label: ["ตั้งค่า", "Settings"] },
-        music: { icon: "music-notes", label: ["เพลง", "Music"] }
+        music: { icon: "music-notes", label: ["เพลง", "Music"] },
+        cpu: { icon: "cpu", label: ["CPU", "CPU"] },
+        memory: { icon: "memory", label: ["แรม", "Memory"] }
     })
     readonly property var barZones: ["left", "middle", "right"]
     readonly property var usualBar: ({ left: ["workspaces", "title"], middle: ["clock", "weather"], right: ["tray", "bell", "keyboard", "network", "sound", "battery"] })

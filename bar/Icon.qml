@@ -20,7 +20,7 @@ Text {
         "house": "\ue2c2", "monitor": "\ue32e", "align-top": "\ue512", "align-bottom": "\ue506", "squares-four": "\ue464", "archive": "\ue00c", "arrow-counter-clockwise": "\ue038",
         "mouse": "\ue33a", "keyboard": "\ue2d8", "device-mobile": "\ue1e0", "device-tablet": "\ue1e6", "speaker-hifi": "\uea08",
         "watch": "\ue4e6", "info": "\ue2ce", "desktop": "\ue560", "game-controller": "\ue26e",
-        "music-notes": "\ue340", "play": "\ue3d0", "pause": "\ue39e"
+        "music-notes": "\ue340", "cpu": "\ue610", "memory": "\ue9c4", "play": "\ue3d0", "pause": "\ue39e"
     })
     text: glyphs[name] ?? ""
     color: Theme.light

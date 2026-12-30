@@ -65,7 +65,7 @@ Item {
             is("wallpapers: any name can be an address", Walls.url("/a b/50% #1?.jpg"), "file:///a%20b/50%25%20%231%3F.jpg");
             is("only changes are stored", [Config.set("bar.height", 50), Config.values, Config.get("bar.height"), Config.set("bar.height", 42), Config.values], [undefined, { "bar.height": 50 }, 50, undefined, {}]);
             const layout = v => Prefs.clean(item("bar.layout"), v), usual = Prefs.def(item("bar.layout"));
-            is("bar: the usual one has every part but the new ones", Object.keys(Prefs.barParts).filter(p => !Prefs.barZones.some(z => usual[z].includes(p))), ["settings", "music"]);
+            is("bar: the usual one has every part but the new ones", Object.keys(Prefs.barParts).filter(p => !Prefs.barZones.some(z => usual[z].includes(p))), ["settings", "music", "cpu", "memory"]);
             is("bar: a part that is moved, and one that is left out", layout({ left: ["clock"], middle: [], right: ["tray", "workspaces"] }), { left: ["clock"], middle: [], right: ["tray", "workspaces"] });
             is("bar: hand-edited, only parts we have, each once", layout({ left: ["clock", "nope", 7, "constructor", "clock"], right: ["tray", "clock"], top: ["bell"] }), { left: ["clock"], middle: [], right: ["tray"] });
             is("bar: hand-edited until nothing is left, the usual one", ["x", null, [], {}, { left: "clock" }, { left: ["nope"] }].map(v => JSON.stringify(layout(v)) === JSON.stringify(usual)), Array(6).fill(true));
@@ -83,7 +83,7 @@ Item {
             Config.values = { "bar.title": false };
             is("bar: a title turned off before 0.10 stays off, and can be put back", [Config.get("bar.layout").left, Config.set("bar.layout", usual), Config.get("bar.layout").left], [["workspaces"], undefined, ["workspaces", "title"]]);
             Config.values = {};
-            is("bar: every part has a name in both languages, a known icon, and all but the title, the gear and the music have options", Object.keys(Prefs.barParts).filter(p => !["title", "settings", "music"].includes(p)).filter(p => { const i = Prefs.barParts[p]; return i.label.length !== 2 || !Island.glyph(i.icon) || Prefs.pages.find(g => g.id === "bar").groups.filter(g => g.part === p).length !== 1; }), []);
+            is("bar: every part has a name in both languages, a known icon, and all but a few have options", Object.keys(Prefs.barParts).filter(p => !["title", "settings", "music", "cpu", "memory"].includes(p)).filter(p => { const i = Prefs.barParts[p]; return i.label.length !== 2 || !Island.glyph(i.icon) || Prefs.pages.find(g => g.id === "bar").groups.filter(g => g.part === p).length !== 1; }), []);
             const side = (parts, kind, zone) => { Config.values = parts ? { "bar.layout": Object.assign({}, none, parts) } : {}; return Control.sideOf(kind, zone); };
             is("panels: where they always were", [side(null, "home"), side(null, "notifications"), side({}, "home"), side({}, "notifications")], ["right", "middle", "right", "middle"]);
             is("panels: under the button that was pressed", [side(null, "home", "left"), side({ left: ["sound"], right: ["battery"] }, "home", "right")], ["left", "right"]);
@@ -101,6 +101,13 @@ Item {
             is("bar: the music, only while there is some, and a click stops it", [silent, sings, Island.player.pressed, music?.label.includes("Player")], [false, [true, true], 1, true]);
             Island.player = real;
             strip.destroy();
+            Config.values = {};
+            const stat = (user, idle, wait) => "cpu  " + user + " 0 50 " + idle + " " + wait + " 0 0 0 9 9\ncpu0 1 1 1 1 1 1 1 1 1 1\n";
+            is("usage: the processor between two looks, waiting for a disk is not work", [Usage.share(Usage.ticks(stat(100, 800, 50)), Usage.ticks(stat(150, 900, 100))), Usage.share([5, 9], [5, 9])], [25, 0]);
+            is("usage: memory that programs can still get counts as free", Usage.used("MemTotal:       1000 kB\nMemFree:          10 kB\nMemAvailable:    600 kB\n"), 40);
+            is("usage: a file that makes no sense", [Usage.share([0, 0], Usage.ticks("")), Usage.used("")], [0, 0]);
+            const looking = parts => { Config.values = { "bar.layout": Object.assign({}, none, { right: parts }) }; return Usage.wanted; };
+            is("usage: looked at only while it is on the bar", [looking(["clock"]), looking(["cpu"]), looking(["memory"])], [false, true, true]);
             Config.values = {};
             for (const file of ["BarZone.qml", "BarEditor.qml"])
                 is("bar: can be loaded: " + file, Qt.createComponent(file).errorString(), "");
@@ -159,6 +166,8 @@ Item {
             const clean = v => Prefs.clean(Prefs.byKey["display.monitors"], v);
             is("nothing but a mode gets into the Lua file", [clean({ 'a"] = os.exit() --': { mode: "1x1@1", scale: 1 }, "A-1": { mode: '1x1@1" .. x', scale: 1 }, "B-1": { mode: "1x1@1", scale: 9 }, "C-1": { mode: "1x1@1", scale: 1, x: 2 } }), clean("x"), clean(null)], [{ "C-1": { mode: "1x1@1", scale: 1 } }, {}, {}]);
         },
+        () => { Config.values = { "bar.layout": { left: ["cpu", "memory"], middle: [], right: [] } } },
+        () => { is("usage: this computer is really read", [Usage.memory > 0 && Usage.memory <= 100, Usage.before[1] > 0], [true, true]); Config.values = {} },
         () => { is("no cable, although a container has one", [Net.cable, Net.icon], [false, "wifi-high"]); MockNet.wire.connected = true },
         () => { is("a cable: Wi-Fi rests, and the icon changes", [MockNet.wifiEnabled, wires.resting, Net.icon], [false, true, "network"]); MockNet.wire.connected = false },
         () => { is("unplugged: Wi-Fi is back", [MockNet.wifiEnabled, wires.resting], [true, false]); MockNet.wire.connected = true },

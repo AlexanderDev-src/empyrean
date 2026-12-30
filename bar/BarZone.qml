@@ -18,13 +18,29 @@ Row {
             required property string modelData
             anchors.verticalCenter: parent.verticalCenter
             visible: item?.shown ?? true // a part can have nothing to say now
-            sourceComponent: ({ workspaces, title, tray, bell, settings, music })[modelData] ?? button
+            sourceComponent: ({ workspaces, title, tray, bell, settings, music, cpu, memory })[modelData] ?? button
             Component { id: button; BarButton { bar: root.bar; zone: root.zone; parts: cell.modelData.split(" ") } }
         }
     }
 
     Component { id: workspaces; Workspaces { monitor: root.bar.monitor } }
     Component { id: tray; Tray {} }
+    Component { id: cpu; Percent { part: "cpu"; value: Usage.cpu } }
+    Component { id: memory; Percent { part: "memory"; value: Usage.memory } }
+    component Percent: Row {
+        id: percent
+        required property string part
+        required property int value
+        leftPadding: 10
+        rightPadding: 10
+        spacing: 6
+        Accessible.role: Accessible.StaticText
+        Accessible.name: Prefs.text(Prefs.barParts[part].label) + " " + value + "%"
+        Icon { anchors.verticalCenter: parent.verticalCenter; name: Prefs.barParts[percent.part].icon; font.pixelSize: 18 }
+        // As wide as two digits need, so that the parts beside it do not move with every number.
+        Label { anchors.verticalCenter: parent.verticalCenter; width: Math.max(implicitWidth, usual.width); text: percent.value + "%" }
+        TextMetrics { id: usual; font { family: "Bai Jamjuree"; pixelSize: 13; weight: Font.Medium } text: "88%" }
+    }
     Component {
         id: settings
         IconButton { width: 30; height: 30; radius: Theme.round(15); rest: "transparent"; icon: "gear-six"; label: Lang.t("เปิดตั้งค่า", "Open Settings"); onClicked: Settings.show("home") }
