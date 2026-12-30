@@ -86,6 +86,29 @@ Singleton {
         file.writeAdapter();
         if (app.open)
             return app.open();
+        // Closing the launcher gives the focus back to the last window. If that is on a special workspace,
+        // Hyprland shows it again, so a special one can only step aside once the launcher is gone.
+        if (alive && Hyprland.focusedMonitor?.lastIpcObject.specialWorkspace?.name)
+            waiting = app;
+        else
+            start(app);
+    }
+
+    property var waiting: null
+    Connections {
+        target: Hyprland
+        function onRawEvent(event) {
+            if (root.waiting && !root.alive && event.name === "closelayer" && event.data === "empyrean-panel") {
+                root.start(root.waiting);
+                root.waiting = null;
+            }
+        }
+    }
+
+    // Hyprland puts a new window on the special workspace that shows, under the app that lives there, and it
+    // goes away with that. So that one is closed first, as it is when the Dock goes to an open window.
+    function start(app) {
+        Hyprland.dispatch('function() local s = hl.get_active_special_workspace(); if s then hl.dispatch(hl.dsp.workspace.toggle_special((s.name:gsub("^special:", "")))) end end');
         // DesktopEntry.execute() ignores "Terminal=true"
         Quickshell.execDetached({ command: app.runInTerminal ? ["kitty", "-e", ...app.command] : app.command, workingDirectory: app.workingDirectory || Quickshell.env("HOME") });
     }
@@ -97,6 +120,7 @@ Singleton {
             screen = Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Quickshell.screens[0];
         alive = true;
         open = true;
+        Hyprland.refreshMonitors(); // for run(): does one show a special workspace?
     }
 
     FileView {
